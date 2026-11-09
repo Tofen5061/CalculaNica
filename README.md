@@ -9,6 +9,9 @@ aparece solo como desarrollador: sello en el pie y un aviso suave de
 
 - **Salario neto con INSS e IR**: `/salario-neto-inss-ir/`
 - **Aguinaldo (décimo tercer mes)**: `/aguinaldo/`
+- **Liquidación laboral**: `/liquidacion/`
+- **Vacaciones**: `/vacaciones/`
+- **Indemnización por antigüedad**: `/indemnizacion/`
 
 Hecho con [Astro](https://astro.build) 7: cada página se genera como HTML estático (rápido en
 celular y fácil de leer para Google). El cálculo corre en el navegador con un poco de
@@ -84,6 +87,9 @@ scripts/generar-og.mjs  Genera public/og.png (imagen al compartir)
 | IR de salarios | Tabla progresiva anual: 0 %, 15 %, 20 %, 25 %, 30 % | Ley 822, art. 23 (la cláusula de rebaja anual fue derogada) |
 | Base del IR | Salario menos INSS laboral, por 12 | Ley 822, art. 21 |
 | Aguinaldo | 1 mes por año (proporcional), pago a más tardar el 10 de diciembre, exento | Código del Trabajo, art. 93 a 97 |
+| Vacaciones | 15 días por cada 6 meses (2.5 por mes), con el último salario ordinario | Código del Trabajo, art. 76 a 79 |
+| Indemnización por antigüedad | 1 mes por año los primeros 3 años, 20 días por año desde el cuarto; mínimo 1 mes, máximo 5 | Código del Trabajo, art. 45 (renuncia: art. 43) |
+| Liquidación | Salario pendiente + vacaciones + aguinaldo proporcional (siempre, art. 42) + antigüedad si aplica | Código del Trabajo, art. 42 a 48 y 77 |
 
 Si cambia una tasa, actualiza `src/lib/nicaragua.ts`, las pruebas y `FECHA_REVISION` en
 `src/data/sitio.ts`.

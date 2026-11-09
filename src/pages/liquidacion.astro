@@ -1,0 +1,321 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Faq from '../components/Faq.astro';
+import Fuentes from '../components/Fuentes.astro';
+import Icono from '../components/Icono.astro';
+import '../styles/calculadora.css';
+import { calcularLiquidacion, leerFecha, cordobas, textoAntiguedad } from '../lib/nicaragua.ts';
+import { faqSchema, calculadoraSchema, migasSchema, type Pregunta } from '../lib/seo.ts';
+
+const titulo = 'Calcular liquidación laboral en Nicaragua: vacaciones, aguinaldo e indemnización';
+const descripcion =
+  'Calculadora gratis de liquidación en Nicaragua: suma el salario pendiente, las vacaciones, el aguinaldo proporcional y la indemnización por antigüedad según el Código del Trabajo.';
+
+// Ejemplo fijo que se muestra sin JavaScript (y que ve Google)
+const ej = calcularLiquidacion({
+  salarioMensual: 15000,
+  inicio: leerFecha('2023-03-01')!,
+  salida: leerFecha('2026-10-15')!,
+  motivo: 'despido',
+  diasSalarioPendiente: 15,
+  diasVacacionesPendientes: 10,
+});
+
+const preguntas: Pregunta[] = [
+  {
+    pregunta: '¿Qué incluye la liquidación en Nicaragua?',
+    respuesta:
+      'El salario que te deban, las vacaciones no tomadas, el aguinaldo proporcional y, si corresponde, la indemnización por antigüedad del artículo 45. Las vacaciones y el aguinaldo se pagan siempre, sea cual sea el motivo de salida (artículo 42).',
+  },
+  {
+    pregunta: '¿Si renuncio me toca liquidación?',
+    respuesta:
+      'Sí. Te pagan salario pendiente, vacaciones y aguinaldo proporcionales, y conservas la indemnización por antigüedad (artículo 43). Debes avisar por escrito con 15 días de anticipación si tu contrato es por tiempo indeterminado (artículo 44).',
+  },
+  {
+    pregunta: '¿Cuándo me deben pagar la liquidación?',
+    respuesta:
+      'El aguinaldo proporcional se paga dentro de los diez días siguientes a la salida (artículo 95). En la práctica se paga toda la liquidación junta en ese plazo. Si no te pagan, puedes acudir al Ministerio del Trabajo (MITRAB).',
+  },
+  {
+    pregunta: '¿A la liquidación le quitan INSS e IR?',
+    respuesta:
+      'El salario pendiente y las vacaciones pagadas sí cotizan INSS (7 %) y pueden llevar IR. El aguinaldo está exento de todo, y la indemnización de hasta cinco meses no paga INSS ni IR.',
+  },
+  {
+    pregunta: '¿Qué pasa si me despiden con causa justificada?',
+    respuesta:
+      'Con un despido autorizado por el Ministerio del Trabajo por una causa del artículo 48, solo te pagan el salario pendiente, las vacaciones y el aguinaldo proporcionales, sin indemnización por antigüedad.',
+  },
+];
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const schema = [
+  calculadoraSchema('Calculadora de liquidación laboral Nicaragua', descripcion, url),
+  faqSchema(preguntas),
+  migasSchema(Astro.site, 'Liquidación', Astro.url.pathname),
+];
+
+const fuentes = [
+  {
+    nombre: 'Código del Trabajo de Nicaragua (Ley No. 185), art. 42 a 48, 76 a 78 y 93 a 97',
+    detalle:
+      'La Gaceta No. 205, 30 de octubre de 1996. Prestaciones al terminar el contrato, indemnización por antigüedad, vacaciones y décimo tercer mes.',
+  },
+  {
+    nombre: 'Decreto 06-2019 (INSS) y Ley No. 822 (IR), art. 19',
+    detalle: 'INSS laboral del 7 % sobre salario y vacaciones; aguinaldo e indemnización de hasta 5 meses exentos.',
+  },
+];
+---
+
+<Base titulo={titulo} descripcion={descripcion} schema={schema}>
+  <div class="contenedor">
+    <Encabezado
+      eyebrow="Liquidación"
+      titulo="Calculadora de liquidación laboral"
+      bajada="Si te vas de un trabajo, esto es lo que te deben pagar: salario pendiente, vacaciones, aguinaldo y, si aplica, indemnización por antigüedad."
+    />
+
+    <div class="calc">
+      <form class="calc-form tarjeta" id="form-liq" novalidate>
+        <div class="campo">
+          <label for="salario">Salario mensual</label>
+          <div class="entrada">
+            <span class="prefijo">C$</span>
+            <input id="salario" type="text" inputmode="decimal" autocomplete="off" value="15,000" />
+          </div>
+          <span class="ayuda">Tu último salario mensual ordinario.</span>
+        </div>
+
+        <div class="fila-2">
+          <div class="campo">
+            <label for="inicio">Fecha de ingreso</label>
+            <div class="entrada"><input id="inicio" type="date" value="2023-03-01" /></div>
+          </div>
+          <div class="campo">
+            <label for="salida">Fecha de salida</label>
+            <div class="entrada"><input id="salida" type="date" value="2026-10-15" /></div>
+          </div>
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta" id="motivo-et">¿Cómo terminó el trabajo?</span>
+          <div class="segmentos" role="radiogroup" aria-labelledby="motivo-et">
+            <label><input type="radio" name="motivo" value="despido" checked /> Despido sin causa</label>
+            <label><input type="radio" name="motivo" value="renuncia" /> Renuncia o mutuo acuerdo</label>
+            <label><input type="radio" name="motivo" value="causa" /> Despido con causa</label>
+          </div>
+        </div>
+
+        <div class="fila-2">
+          <div class="campo">
+            <label for="pendiente">Días sin pagar</label>
+            <div class="entrada">
+              <input id="pendiente" type="number" inputmode="numeric" min="0" max="30" value="15" />
+            </div>
+            <span class="ayuda">Días trabajados que aún no te pagan.</span>
+          </div>
+          <div class="campo">
+            <label for="vacaciones">Vacaciones pendientes</label>
+            <div class="entrada">
+              <input id="vacaciones" type="number" inputmode="decimal" min="0" step="0.5" value="10" />
+            </div>
+            <span class="ayuda">En días. <a href="/vacaciones/">¿No sabes? Calcúlalas</a></span>
+          </div>
+        </div>
+      </form>
+
+      <section class="calc-resultado tarjeta" aria-live="polite" aria-labelledby="res-titulo">
+        <h2 id="res-titulo" class="oculto-visual">Resultado</h2>
+        <div class="cifra">
+          <span class="etiqueta">Tu liquidación aproximada</span>
+          <span class="valor" data-r="total">{cordobas(ej.totalAproximado)}</span>
+          <span class="nota" data-r="nota">
+            {cordobas(ej.totalBruto)} brutos menos {cordobas(ej.inssLaboral)} de INSS
+          </span>
+        </div>
+
+        <div class="aviso-rojo" id="aviso-fechas" hidden>
+          <Icono nombre="alerta" tam={15} />
+          <span>La fecha de salida debe ser después de la fecha de ingreso.</span>
+        </div>
+
+        <ul class="desglose">
+          <li>
+            <span class="dos-lineas">
+              <strong>Salario pendiente</strong>
+              <span data-r="d-salario">15 días × salario diario</span>
+            </span>
+            <span class="monto" data-r="salario">{cordobas(ej.salarioPendiente)}</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Vacaciones</strong>
+              <span data-r="d-vacaciones">10 días × salario diario</span>
+            </span>
+            <span class="monto" data-r="vacaciones">{cordobas(ej.vacaciones)}</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Aguinaldo proporcional</strong>
+              <span data-r="d-aguinaldo">{ej.aguinaldo.dias} días del periodo · exento</span>
+            </span>
+            <span class="monto" data-r="aguinaldo">{cordobas(ej.aguinaldo.aguinaldo)}</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Indemnización por antigüedad</strong>
+              <span data-r="d-indem">{textoAntiguedad(ej.diasTrabajados)} · exenta</span>
+            </span>
+            <span class="monto" data-r="indem">{cordobas(ej.indemnizacion.monto)}</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>INSS laboral</strong>
+              <span>7 % del salario pendiente y las vacaciones</span>
+            </span>
+            <span class="monto resta" data-r="inss">- {cordobas(ej.inssLaboral)}</span>
+          </li>
+          <li class="fila-total">
+            <span class="concepto">
+              <span class="punto" style="background: var(--verde)"></span>
+              <span class="dos-lineas">
+                <strong>Total aproximado</strong>
+                <span>Sin contar una posible retención de IR</span>
+              </span>
+            </span>
+            <span class="monto total" data-r="total2">{cordobas(ej.totalAproximado)}</span>
+          </li>
+        </ul>
+
+        <div class="aparte">
+          <span class="titulo-aparte">
+            <Icono nombre="calendario" tam={15} />
+            <span data-r="limite">Fecha límite de pago: 25 de octubre de 2026</span>
+          </span>
+          <span class="sub">El aguinaldo proporcional se paga dentro de los 10 días después de tu salida (art. 95).</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="explica" aria-label="Cómo se calcula">
+      <div class="tarjeta">
+        <span class="eyebrow">Paso a paso</span>
+        <h2>¿Cómo se calcula la liquidación?</h2>
+        <ol>
+          <li><strong>Salario pendiente:</strong> salario mensual ÷ 30 × días trabajados sin pagar.</li>
+          <li><strong>Vacaciones:</strong> salario ÷ 30 × días de vacaciones no tomados.</li>
+          <li>
+            <strong>Aguinaldo:</strong> salario × días trabajados desde el 1 de diciembre ÷ 360.
+            Ver <a href="/aguinaldo/">calculadora de aguinaldo</a>.
+          </li>
+          <li>
+            <strong>Indemnización:</strong> 1 mes por año los primeros 3 años y 20 días por año desde el
+            cuarto, hasta 5 meses. Ver <a href="/indemnizacion/">calculadora de indemnización</a>.
+          </li>
+          <li><strong>Descuentos:</strong> INSS del 7 % solo sobre salario y vacaciones.</li>
+        </ol>
+      </div>
+      <div class="tarjeta">
+        <span class="eyebrow">Según cómo saliste</span>
+        <h2>¿Qué te toca?</h2>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Concepto</th>
+                <th scope="col">Despido sin causa</th>
+                <th scope="col">Renuncia</th>
+                <th scope="col">Con causa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Salario pendiente</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+              <tr><td>Vacaciones</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+              <tr><td>Aguinaldo</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+              <tr><td>Antigüedad (art. 45)</td><td>Sí, mínimo 1 mes</td><td>Sí (art. 43)</td><td><span class="vacio">—</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <Faq preguntas={preguntas} />
+    <Fuentes fuentes={fuentes} />
+  </div>
+</Base>
+
+<script>
+  import {
+    calcularLiquidacion,
+    leerFecha,
+    textoAntiguedad,
+    cordobas,
+    type MotivoSalida,
+  } from '../lib/nicaragua.ts';
+  import { poner, leerMonto, formatoAlSalir, numero } from '../lib/dom.ts';
+
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const form = document.getElementById('form-liq') as HTMLFormElement;
+  const salario = $('salario');
+
+  function actualizar() {
+    const sueldo = leerMonto(salario.value);
+    const motivo = (form.elements.namedItem('motivo') as RadioNodeList).value as MotivoSalida;
+    const f1 = leerFecha($('inicio').value);
+    const f2 = leerFecha($('salida').value);
+    const malas = !f1 || !f2 || $('inicio').value > $('salida').value;
+    (document.getElementById('aviso-fechas') as HTMLElement).hidden = !(f1 && f2 && malas);
+    if (malas || !f1 || !f2) return;
+
+    const diasPend = Math.min(30, Math.max(0, parseFloat($('pendiente').value) || 0));
+    const diasVac = Math.max(0, parseFloat($('vacaciones').value) || 0);
+    const r = calcularLiquidacion({
+      salarioMensual: sueldo,
+      inicio: f1,
+      salida: f2,
+      motivo,
+      diasSalarioPendiente: diasPend,
+      diasVacacionesPendientes: diasVac,
+    });
+
+    poner('total', cordobas(r.totalAproximado));
+    poner('total2', cordobas(r.totalAproximado));
+    poner('nota', `${cordobas(r.totalBruto)} brutos menos ${cordobas(r.inssLaboral)} de INSS`);
+    poner('salario', cordobas(r.salarioPendiente));
+    poner('d-salario', `${numero(diasPend)} días × salario diario`);
+    poner('vacaciones', cordobas(r.vacaciones));
+    poner('d-vacaciones', `${numero(diasVac)} días × salario diario`);
+    poner('aguinaldo', cordobas(r.aguinaldo.aguinaldo));
+    poner(
+      'd-aguinaldo',
+      r.aguinaldo.menosDeUnMes
+        ? 'Menos de un mes en el periodo: no aplica'
+        : `${r.aguinaldo.dias} días del periodo · exento`,
+    );
+    poner('indem', cordobas(r.indemnizacion.monto));
+    poner(
+      'd-indem',
+      r.indemnizacion.aplica
+        ? `${textoAntiguedad(r.diasTrabajados)} · ${numero(r.indemnizacion.meses)} ${r.indemnizacion.meses === 1 ? 'mes' : 'meses'} · exenta`
+        : 'No aplica con despido por causa justificada',
+    );
+    poner('inss', `- ${cordobas(r.inssLaboral)}`);
+
+    // Fecha límite: 10 días después de la salida
+    const limite = new Date(f2.anio, f2.mes - 1, f2.dia + 10);
+    poner('limite', `Fecha límite de pago: ${limite.getDate()} de ${MESES[limite.getMonth()]} de ${limite.getFullYear()}`);
+  }
+
+  formatoAlSalir(salario);
+  form.addEventListener('input', actualizar);
+  form.addEventListener('change', actualizar);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    actualizar();
+  });
+  actualizar();
+</script>

@@ -19,7 +19,7 @@ export interface Calculadora {
   titulo: string;
   corto: string;
   descripcion: string;
-  icono: 'billetera' | 'regalo';
+  icono: 'billetera' | 'regalo' | 'documento' | 'calendario' | 'balanza';
   nuevo?: boolean;
 }
 
@@ -39,5 +39,26 @@ export const CALCULADORAS: Calculadora[] = [
     descripcion: 'Cuánto te toca de aguinaldo según tu salario y el tiempo trabajado.',
     icono: 'regalo',
     nuevo: true, // muestra la etiqueta "Temporada" en el inicio
+  },
+  {
+    ruta: '/liquidacion/',
+    titulo: 'Liquidación laboral',
+    corto: 'Liquidación',
+    descripcion: 'Lo que te deben al salir: salario, vacaciones, aguinaldo e indemnización.',
+    icono: 'documento',
+  },
+  {
+    ruta: '/vacaciones/',
+    titulo: 'Vacaciones',
+    corto: 'Vacaciones',
+    descripcion: 'Cuántos días de vacaciones llevas acumulados y cuánto valen.',
+    icono: 'calendario',
+  },
+  {
+    ruta: '/indemnizacion/',
+    titulo: 'Indemnización por antigüedad',
+    corto: 'Indemnización',
+    descripcion: 'Cuánto te toca por antigüedad si te despiden o renuncias (art. 45).',
+    icono: 'balanza',
   },
 ];

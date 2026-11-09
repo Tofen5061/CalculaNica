@@ -217,6 +217,153 @@ export function aguinaldoPorFechas(
   return aguinaldoPorDias(salarioMensual, diasComerciales(desde, hasta));
 }
 
+/**
+ * Año del aguinaldo al que pertenece una fecha de salida.
+ * Una salida en diciembre ya cae en el periodo que se paga el diciembre siguiente.
+ */
+export function anioAguinaldoDeSalida(salida: Fecha): number {
+  return salida.mes === 12 ? salida.anio + 1 : salida.anio;
+}
+
+/* ------------------------------------------------------------------ */
+/* Vacaciones: Código del Trabajo, arts. 76 a 79.                      */
+/* 15 días por cada 6 meses = 2.5 días por mes = 30 días por año.      */
+/* Se pagan con el último salario ordinario (art. 78).                 */
+/* ------------------------------------------------------------------ */
+
+/** Días de vacaciones que se acumulan por días trabajados (2.5 por cada 30). */
+export function diasVacacionesAcumulados(diasTrabajados: number): number {
+  return redondear(Math.max(0, diasTrabajados) / 12);
+}
+
+/** Pago de vacaciones: salario diario (salario ÷ 30) por los días pendientes. */
+export function pagoVacaciones(salarioMensual: number, diasPendientes: number): number {
+  const salario = Math.max(0, Number(salarioMensual) || 0);
+  return redondear((salario / 30) * Math.max(0, Number(diasPendientes) || 0));
+}
+
+/* ------------------------------------------------------------------ */
+/* Indemnización por antigüedad: Código del Trabajo, art. 43 y 45.     */
+/* 1 mes por cada uno de los primeros 3 años, 20 días por año desde el  */
+/* cuarto, fracciones proporcionales; mínimo 1 mes, máximo 5 meses.    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Motivo de salida:
+ * - despido: el empleador termina el contrato sin causa justificada (art. 45).
+ * - renuncia: renuncia o mutuo acuerdo; conserva el derecho por antigüedad (art. 43).
+ * - causa: despido con causa justificada (art. 48): solo vacaciones y aguinaldo (art. 42).
+ */
+export type MotivoSalida = 'despido' | 'renuncia' | 'causa';
+
+export const INDEMNIZACION_MAX_MESES = 5;
+export const INDEMNIZACION_MIN_MESES = 1;
+
+export interface ResultadoIndemnizacion {
+  anios: number;
+  /** Meses de salario que corresponden (con decimales). */
+  meses: number;
+  monto: number;
+  /** true si se aplicó el mínimo de un mes (solo despido sin causa). */
+  minimoAplicado: boolean;
+  /** true si se llegó al tope de cinco meses. */
+  topeAplicado: boolean;
+  aplica: boolean;
+}
+
+export function indemnizacionAntiguedad(
+  salarioMensual: number,
+  diasTrabajados: number,
+  motivo: MotivoSalida,
+): ResultadoIndemnizacion {
+  const salario = Math.max(0, Number(salarioMensual) || 0);
+  const anios = Math.max(0, diasTrabajados) / 360;
+  if (motivo === 'causa') {
+    return { anios, meses: 0, monto: 0, minimoAplicado: false, topeAplicado: false, aplica: false };
+  }
+  // Primeros tres años: un mes por año. Desde el cuarto: 20 días (2/3 de mes) por año.
+  let meses = Math.min(anios, 3) + Math.max(anios - 3, 0) * (20 / 30);
+  const topeAplicado = meses >= INDEMNIZACION_MAX_MESES;
+  meses = Math.min(meses, INDEMNIZACION_MAX_MESES);
+  // El mínimo de un mes es para el despido sin causa (art. 45).
+  const minimoAplicado = motivo === 'despido' && anios > 0 && meses < INDEMNIZACION_MIN_MESES;
+  if (minimoAplicado) meses = INDEMNIZACION_MIN_MESES;
+  return {
+    anios,
+    meses,
+    monto: redondear(salario * meses),
+    minimoAplicado,
+    topeAplicado,
+    aplica: true,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Liquidación final: Código del Trabajo, arts. 42, 45 y 77.           */
+/* ------------------------------------------------------------------ */
+
+export interface DatosLiquidacion {
+  salarioMensual: number;
+  inicio: Fecha;
+  salida: Fecha;
+  motivo: MotivoSalida;
+  /** Días del último periodo trabajados y aún no pagados (0 a 30). */
+  diasSalarioPendiente: number;
+  /** Días de vacaciones acumulados y no tomados. */
+  diasVacacionesPendientes: number;
+}
+
+export interface ResultadoLiquidacion {
+  diasTrabajados: number;
+  salarioPendiente: number;
+  vacaciones: number;
+  aguinaldo: ResultadoAguinaldo;
+  indemnizacion: ResultadoIndemnizacion;
+  /** INSS laboral (7 %) sobre salario pendiente y vacaciones. */
+  inssLaboral: number;
+  totalBruto: number;
+  /** Total menos INSS (no incluye una posible retención de IR). */
+  totalAproximado: number;
+}
+
+export function calcularLiquidacion(d: DatosLiquidacion): ResultadoLiquidacion {
+  const salario = Math.max(0, Number(d.salarioMensual) || 0);
+  const diasTrabajados = diasComerciales(d.inicio, d.salida);
+  const salarioPendiente = redondear(
+    (salario / 30) * Math.min(30, Math.max(0, Number(d.diasSalarioPendiente) || 0)),
+  );
+  const vacaciones = pagoVacaciones(salario, d.diasVacacionesPendientes);
+  const aguinaldo = aguinaldoPorFechas(salario, d.inicio, anioAguinaldoDeSalida(d.salida), d.salida);
+  const indemnizacion = indemnizacionAntiguedad(salario, diasTrabajados, d.motivo);
+  // Salario y vacaciones cotizan INSS; aguinaldo e indemnización están exentos.
+  const inssLaboral = redondear((salarioPendiente + vacaciones) * INSS_LABORAL);
+  const totalBruto = redondear(salarioPendiente + vacaciones + aguinaldo.aguinaldo + indemnizacion.monto);
+  return {
+    diasTrabajados,
+    salarioPendiente,
+    vacaciones,
+    aguinaldo,
+    indemnizacion,
+    inssLaboral,
+    totalBruto,
+    totalAproximado: redondear(totalBruto - inssLaboral),
+  };
+}
+
+/** Años, meses y días a partir de días comerciales: "3 años, 7 meses y 15 días". */
+export function textoAntiguedad(dias: number): string {
+  const anios = Math.floor(dias / 360);
+  const meses = Math.floor((dias % 360) / 30);
+  const resto = dias % 30;
+  const partes = [
+    anios ? `${anios} ${anios === 1 ? 'año' : 'años'}` : '',
+    meses ? `${meses} ${meses === 1 ? 'mes' : 'meses'}` : '',
+    resto ? `${resto} ${resto === 1 ? 'día' : 'días'}` : '',
+  ].filter(Boolean);
+  if (partes.length === 0) return '0 días';
+  return partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Formato                                                             */
 /* ------------------------------------------------------------------ */

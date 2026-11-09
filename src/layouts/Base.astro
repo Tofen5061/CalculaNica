@@ -84,7 +84,7 @@ const schemas = [schemaSitio, ...schema];
         <a class="marca" href="/" aria-label={`${SITIO.nombre}, inicio`}>
           <LogoNica tam={30} />
           <span class="marca-texto">
-            <strong>{SITIO.nombre}</strong>
+            <strong>{SITIO.nombre} <Icono nombre="calculadora" tam={14} class="marca-calc" /></strong>
             <span>{SITIO.lema}</span>
           </span>
         </a>
@@ -226,8 +226,6 @@ const schemas = [schemaSitio, ...schema];
       }
       .marca :global(.logo-nica) {
         flex: none;
-        border-radius: 9px;
-        box-shadow: 0 0 0 1px var(--borde);
       }
       .marca-texto {
         display: flex;
@@ -235,9 +233,15 @@ const schemas = [schemaSitio, ...schema];
         line-height: 1.15;
       }
       .marca-texto strong {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         font-size: 14px;
         font-weight: 800;
         letter-spacing: -0.01em;
+      }
+      .marca-texto strong :global(.marca-calc) {
+        color: var(--primario);
       }
       .marca-texto span {
         font-size: 11px;

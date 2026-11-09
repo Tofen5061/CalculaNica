@@ -3,7 +3,8 @@
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 
-const logoTofen = readFileSync('public/tofen-logo.png').toString('base64');
+// Isotipo Spark de la marca Tofen (copiado de C:\Proyectos\TofenMarca\sello\tofen-sello.svg)
+const logoTofen = readFileSync('public/tofen-isotipo.svg').toString('base64');
 const bandera = readFileSync('public/bandera-cuadrada.svg').toString('base64');
 const fuente = 'Nunito, Segoe UI, Arial, sans-serif';
 
@@ -27,7 +28,7 @@ const svg = `
   <text x="120" y="320" font-family="${fuente}" font-size="64" font-weight="800" fill="#0E1016" letter-spacing="-1.5">Salario neto, INSS, IR</text>
   <text x="120" y="398" font-family="${fuente}" font-size="64" font-weight="800" fill="#0E1016" letter-spacing="-1.5">y aguinaldo<tspan fill="#0067C6">.</tspan></text>
   <text x="120" y="462" font-family="${fuente}" font-size="28" fill="#6B7280">Gratis, claras y con la ley vigente.</text>
-  <image x="120" y="494" width="32" height="32" xlink:href="data:image/png;base64,${logoTofen}"/>
+  <image x="120" y="494" width="32" height="32" xlink:href="data:image/svg+xml;base64,${logoTofen}"/>
   <text x="162" y="517" font-family="${fuente}" font-size="20" fill="#6B7280">Desarrollado por <tspan font-weight="800" fill="#0E1016">Tofen</tspan></text>
 </svg>`;
 

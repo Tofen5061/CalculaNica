@@ -60,7 +60,7 @@
   line-height: 1.2;
 }
 .cifra .valor .moneda {
-  color: var(--naranja-texto);
+  color: var(--primario-texto);
 }
 .cifra .nota {
   font-size: 12px;
@@ -167,7 +167,7 @@
   gap: 6px;
 }
 .explica li::marker {
-  color: var(--naranja-texto);
+  color: var(--primario-texto);
   font-weight: 800;
 }
 
@@ -196,8 +196,8 @@
   border-bottom: 0;
 }
 .tabla tr.activo td {
-  background: var(--durazno);
-  color: var(--naranja-texto);
+  background: var(--tinte);
+  color: var(--primario-texto);
   font-weight: 700;
 }
 .tabla-scroll {

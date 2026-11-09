@@ -1,99 +1,68 @@
 ---
-// Llamado a probar Tofen ERP. Va en todas las páginas, antes del pie.
+// Aviso suave de Tofen ERP, al final de cada página (antes del pie).
+// CalculaNica es público y gratis: esto es una recomendación discreta, no un anuncio grande.
 import Icono from './Icono.astro';
 import { SITIO } from '../data/sitio.ts';
-
-interface Props {
-  /** Texto del título; cambia según la calculadora para que suene natural. */
-  titulo?: string;
-}
-const {
-  titulo = '¿Tienes un negocio? Lleva tus cuentas sin complicarte',
-} = Astro.props;
-
-const puntos = ['Agenda y citas', 'Créditos y abonos', 'Finanzas del día a día'];
 ---
 
-<aside class="cta tarjeta" aria-label="Tofen ERP">
-  <div class="cta-texto">
-    <span class="eyebrow"><Icono nombre="chispa" tam={13} /> Tofen ERP</span>
-    <h2>{titulo}</h2>
-    <p class="sub">
-      Tofen ERP es la app hecha para pequeños negocios de Nicaragua: todo en un solo lugar, desde
-      el celular o la computadora.
-    </p>
-    <ul>
-      {
-        puntos.map((p) => (
-          <li>
-            <Icono nombre="check" tam={15} class="ok" />
-            {p}
-          </li>
-        ))
-      }
-    </ul>
+<aside class="aviso-tofen" aria-label="Recomendado por quien desarrolla este sitio">
+  <img src="/tofen-logo.png" width="36" height="36" alt="Logo de Tofen" loading="lazy" />
+  <div class="texto">
+    <strong>¿Tienes un negocio? Prueba Tofen ERP</strong>
+    <span class="sub">
+      Agenda, créditos y finanzas en un solo lugar. Hecha en Nicaragua por el equipo que desarrolla
+      CalculaNica.
+    </span>
   </div>
-  <div class="cta-accion">
-    <a class="boton boton-principal" href={SITIO.tofenERP} rel="noopener">
-      Prueba Tofen ERP <Icono nombre="flecha" tam={15} />
-    </a>
-    <span class="sub cta-nota">Desde C$ 350 al mes</span>
-  </div>
+  <a class="boton" href={SITIO.tofenERP} rel="noopener">
+    Conocer Tofen ERP <Icono nombre="flecha" tam={15} />
+  </a>
 </aside>
 
 <style>
-  .cta {
+  .aviso-tofen {
     margin-top: 40px;
-    padding: 24px;
     display: grid;
-    gap: 20px;
-    grid-template-columns: 1fr;
+    grid-template-columns: auto 1fr;
+    gap: 12px 14px;
     align-items: center;
-    border-color: var(--durazno-borde);
+    padding: 16px 18px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-panel);
+    background: var(--tarjeta);
   }
   @media (min-width: 720px) {
-    .cta {
-      grid-template-columns: 1fr auto;
-      padding: 28px 32px;
+    .aviso-tofen {
+      grid-template-columns: auto 1fr auto;
+      padding: 16px 20px;
     }
   }
-  .cta-texto {
+  img {
+    border-radius: 9px;
+  }
+  .texto {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    line-height: 1.4;
   }
-  .cta h2 {
-    font-size: 18px;
+  .texto strong {
+    font-weight: 800;
   }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 4px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
+  .texto .sub {
+    font-size: 13px;
   }
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 600;
+  .boton {
+    grid-column: 1 / -1;
+    justify-self: start;
+    height: 36px;
+    font-size: 13px;
   }
-  li :global(.ok) {
-    color: var(--verde);
-  }
-  .cta-accion {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+  .boton:hover {
+    border-color: var(--tofen);
   }
   @media (min-width: 720px) {
-    .cta-accion {
-      align-items: center;
+    .boton {
+      grid-column: auto;
     }
-  }
-  .cta-nota {
-    font-size: 12px;
   }
 </style>

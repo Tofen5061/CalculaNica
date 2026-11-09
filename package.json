@@ -1,9 +1,9 @@
 {
-  "name": "tofen-calculadoras",
+  "name": "calculanica",
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "Calculadoras laborales y financieras de Nicaragua, por Tofen.",
+  "description": "CalculaNica: calculadoras laborales y financieras de Nicaragua. Desarrollado por Tofen.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

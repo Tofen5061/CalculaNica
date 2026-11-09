@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { CALCULADORAS } from '../data/sitio.ts';
+---
+
+<Base titulo="Página no encontrada · Calculadoras Tofen" descripcion="Esta página no existe. Mira nuestras calculadoras laborales de Nicaragua.">
+  <div class="contenedor no-existe">
+    <span class="eyebrow">Error 404</span>
+    <h1>No encontramos esta página</h1>
+    <p class="sub">Puede que el enlace esté mal escrito. Prueba con una de nuestras calculadoras:</p>
+    <div class="enlaces">
+      {CALCULADORAS.map((c) => <a class="boton" href={c.ruta}>{c.titulo}</a>)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .no-existe {
+    padding-top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+</style>

@@ -1,0 +1,341 @@
+---
+// Layout compartido: SEO (title, description, Open Graph, datos estructurados),
+// encabezado con menú, llamado a Tofen ERP y pie.
+import '@fontsource-variable/nunito';
+import '../styles/global.css';
+import Icono from '../components/Icono.astro';
+import TofenCta from '../components/TofenCta.astro';
+import { SITIO, CALCULADORAS } from '../data/sitio.ts';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  /** Datos estructurados (JSON-LD) extra de la página. */
+  schema?: Record<string, unknown>[];
+}
+
+const { titulo, descripcion, schema = [] } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const imagenOG = new URL('/og.png', Astro.site).href;
+const rutaActual = Astro.url.pathname;
+
+const schemaSitio = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITIO.nombre,
+  url: new URL('/', Astro.site).href,
+  inLanguage: 'es-NI',
+  publisher: {
+    '@type': 'Organization',
+    name: 'Tofen',
+    url: SITIO.tofenERP,
+  },
+};
+const schemas = [schemaSitio, ...schema];
+---
+
+<!doctype html>
+<html lang="es-NI">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#F6F8FB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A0C11" media="(prefers-color-scheme: dark)" />
+
+    <!-- Open Graph / redes sociales -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_NI" />
+    <meta property="og:site_name" content={SITIO.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenOG} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={imagenOG} />
+
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+
+    <!-- Aplica el tema guardado antes de pintar, para evitar parpadeo -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('tema');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+
+    <header class="cabecera">
+      <div class="contenedor cabecera-fila">
+        <a class="marca" href="/" aria-label="Calculadoras Tofen, inicio">
+          <span class="logo" aria-hidden="true">T</span>
+          <span class="marca-texto">
+            <strong>Calculadoras</strong>
+            <span>Tofen · Nicaragua</span>
+          </span>
+        </a>
+
+        <nav class="menu" aria-label="Calculadoras">
+          {
+            CALCULADORAS.map((c) => (
+              <a
+                href={c.ruta}
+                class:list={['menu-item', { activo: rutaActual === c.ruta }]}
+                aria-current={rutaActual === c.ruta ? 'page' : undefined}
+              >
+                <Icono nombre={c.icono} tam={15} />
+                {c.corto}
+              </a>
+            ))
+          }
+        </nav>
+
+        <button class="tema" type="button" aria-label="Cambiar entre modo claro y oscuro">
+          <Icono nombre="luna" tam={16} class="tema-luna" />
+          <Icono nombre="sol" tam={16} class="tema-sol" />
+        </button>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <div class="contenedor">
+      <TofenCta />
+    </div>
+
+    <footer class="pie">
+      <div class="contenedor pie-fila">
+        <div class="pie-col">
+          <strong>{SITIO.nombre}</strong>
+          <p class="sub">
+            Herramientas gratis para trabajadores y negocios de Nicaragua. Los resultados son
+            estimaciones; confirma siempre con tu empleador, la DGI o el INSS.
+          </p>
+        </div>
+        <div class="pie-col">
+          <span class="pie-titulo">Calculadoras</span>
+          {CALCULADORAS.map((c) => <a href={c.ruta}>{c.titulo}</a>)}
+        </div>
+        <div class="pie-col">
+          <span class="pie-titulo">Hecho por Tofen</span>
+          <a href={SITIO.tofenERP} rel="noopener">Tofen ERP</a>
+          <span class="sub">© {new Date().getFullYear()} Tofen</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Botón de tema: alterna claro/oscuro y lo recuerda en este navegador.
+      const raiz = document.documentElement;
+      document.querySelector('.tema')?.addEventListener('click', () => {
+        const oscuroAhora =
+          raiz.dataset.theme === 'dark' ||
+          (!raiz.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+        const nuevo = oscuroAhora ? 'light' : 'dark';
+        raiz.dataset.theme = nuevo;
+        try {
+          localStorage.setItem('tema', nuevo);
+        } catch (e) {
+          /* sin almacenamiento: solo dura esta visita */
+        }
+      });
+    </script>
+
+    <style>
+      .saltar {
+        position: absolute;
+        left: -999px;
+        top: 8px;
+        z-index: 100;
+        background: var(--tarjeta);
+        padding: 8px 12px;
+        border-radius: var(--radio);
+        border: 1px solid var(--borde);
+      }
+      .saltar:focus {
+        left: 16px;
+      }
+
+      .cabecera {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--fondo) 88%, transparent);
+        backdrop-filter: saturate(1.4) blur(10px);
+        -webkit-backdrop-filter: saturate(1.4) blur(10px);
+        border-bottom: 1px solid var(--borde);
+      }
+      .cabecera-fila {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 60px;
+      }
+      .marca {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--texto);
+        text-decoration: none;
+        margin-right: auto;
+      }
+      .marca:hover {
+        text-decoration: none;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #ff5722;
+        color: #fff;
+        font-weight: 900;
+        font-size: 16px;
+      }
+      .marca-texto {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+      }
+      .marca-texto strong {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .marca-texto span {
+        font-size: 11px;
+        color: var(--texto-2);
+      }
+
+      .menu {
+        display: flex;
+        gap: 4px;
+      }
+      .menu-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 11px;
+        border-radius: var(--radio);
+        border: 1px solid transparent;
+        color: var(--texto-2);
+        font-weight: 700;
+        font-size: 13px;
+        transition:
+          background 150ms ease,
+          color 150ms ease;
+      }
+      .menu-item:hover {
+        background: var(--hover);
+        color: var(--texto);
+        text-decoration: none;
+      }
+      .menu-item.activo {
+        background: var(--durazno);
+        border-color: var(--durazno-borde);
+        color: var(--naranja-texto);
+      }
+
+      .tema {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radio);
+        border: 1px solid var(--borde);
+        background: var(--tarjeta);
+        color: var(--texto-2);
+        cursor: pointer;
+        transition: background 150ms ease;
+      }
+      .tema:hover {
+        background: var(--hover);
+      }
+      .tema :global(.tema-sol) {
+        display: none;
+      }
+      :global(:root[data-theme='dark']) .tema :global(.tema-sol) {
+        display: block;
+      }
+      :global(:root[data-theme='dark']) .tema :global(.tema-luna) {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :global(:root:not([data-theme='light'])) .tema :global(.tema-sol) {
+          display: block;
+        }
+        :global(:root:not([data-theme='light'])) .tema :global(.tema-luna) {
+          display: none;
+        }
+      }
+
+      /* En celular, el menú baja a una segunda fila desplazable */
+      @media (max-width: 640px) {
+        .cabecera-fila {
+          flex-wrap: wrap;
+          height: auto;
+          padding-top: 10px;
+          padding-bottom: 8px;
+          row-gap: 8px;
+        }
+        .menu {
+          order: 3;
+          width: 100%;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+      }
+
+      main {
+        min-height: 50vh;
+      }
+
+      .pie {
+        margin-top: 40px;
+        border-top: 1px solid var(--borde);
+        background: var(--fondo-lateral);
+        padding: 32px 0 40px;
+        font-size: 13px;
+      }
+      .pie-fila {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 720px) {
+        .pie-fila {
+          grid-template-columns: 2fr 1fr 1fr;
+        }
+      }
+      .pie-col {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .pie-col a {
+        color: var(--texto);
+      }
+      .pie-titulo {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--texto-2);
+      }
+    </style>
+  </body>
+</html>

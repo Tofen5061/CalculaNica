@@ -1,0 +1,84 @@
+---
+// Bloque de fuentes oficiales y aviso de estimación.
+import Icono from './Icono.astro';
+import { FECHA_REVISION } from '../data/sitio.ts';
+
+interface Props {
+  fuentes: { nombre: string; detalle: string }[];
+}
+const { fuentes } = Astro.props;
+---
+
+<section class="fuentes tarjeta" aria-labelledby="fuentes-titulo">
+  <div class="cabeza">
+    <Icono nombre="libro" tam={16} class="ic" />
+    <h2 id="fuentes-titulo">Fuentes oficiales</h2>
+  </div>
+  <ul>
+    {
+      fuentes.map((f) => (
+        <li>
+          <strong>{f.nombre}</strong>
+          <span class="sub">{f.detalle}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="aviso">
+    <Icono nombre="info" tam={15} class="ic-aviso" />
+    <span>
+      Revisado el {FECHA_REVISION}. El resultado es una <strong>estimación</strong> para orientarte:
+      tu planilla puede variar por horas extra, comisiones, deducciones u otros ajustes. Para un dato
+      exacto, consulta con tu empleador, la DGI o el INSS.
+    </span>
+  </p>
+</section>
+
+<style>
+  .fuentes {
+    margin-top: 40px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cabeza {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cabeza h2 {
+    font-size: 15px;
+  }
+  .cabeza :global(.ic) {
+    color: var(--naranja-texto);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    border-top: 1px solid var(--borde);
+    font-size: 13px;
+  }
+  li .sub {
+    font-size: 12px;
+  }
+  .aviso {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: var(--radio);
+    background: var(--azul-fondo);
+    font-size: 12.5px;
+  }
+  .aviso :global(.ic-aviso) {
+    color: var(--azul);
+    margin-top: 3px;
+  }
+</style>

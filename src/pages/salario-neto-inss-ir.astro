@@ -1,0 +1,340 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Faq from '../components/Faq.astro';
+import Fuentes from '../components/Fuentes.astro';
+import Icono from '../components/Icono.astro';
+import '../styles/calculadora.css';
+import {
+  calcularSalarioNeto,
+  cordobas,
+  porcentaje,
+  TABLA_IR,
+  INSS_LABORAL,
+  INSS_PATRONAL_MENOS_50,
+  INSS_PATRONAL_50_O_MAS,
+} from '../lib/nicaragua.ts';
+import { faqSchema, calculadoraSchema, migasSchema, type Pregunta } from '../lib/seo.ts';
+
+const titulo = 'Calcular salario neto en Nicaragua 2026: INSS e IR';
+const descripcion =
+  'Calculadora gratis de salario neto en Nicaragua: descuenta el INSS laboral (7 %) y el IR con la tabla progresiva vigente. Mira cuánto recibes al mes y el INSS patronal.';
+
+// Ejemplo que se muestra al cargar (también lo ve Google sin JavaScript)
+const EJEMPLO = 15000;
+const r = calcularSalarioNeto(EJEMPLO);
+
+const preguntas: Pregunta[] = [
+  {
+    pregunta: '¿Cuánto me descuenta el INSS de mi salario?',
+    respuesta:
+      'En el régimen integral, el INSS laboral es el 7 % de tu salario bruto: 4.75 % para invalidez, vejez y muerte y 2.25 % para enfermedad y maternidad. Desde febrero de 2019 no hay salario máximo para cotizar, así que se aplica sobre todo el salario.',
+  },
+  {
+    pregunta: '¿A partir de qué salario se paga IR en Nicaragua?',
+    respuesta:
+      'Los primeros C$ 100,000 al año de renta neta están exentos. Como el IR se calcula después de restar el INSS, con un salario fijo empiezas a pagar IR cuando tu salario bruto pasa de unos C$ 8,960 al mes.',
+  },
+  {
+    pregunta: '¿Cómo se calcula el IR sobre el salario?',
+    respuesta:
+      'Se resta el INSS laboral al salario, el resultado se multiplica por 12 para obtener la renta neta anual y se aplica la tabla progresiva del artículo 23 de la Ley de Concertación Tributaria. El impuesto anual se divide entre 12 para saber cuánto se retiene cada mes.',
+  },
+  {
+    pregunta: '¿Qué es el INSS patronal y quién lo paga?',
+    respuesta:
+      'Es el aporte que paga el empleador encima de tu salario, no se descuenta de lo que recibes. En el régimen integral es 22.5 % si la empresa tiene 50 trabajadores o más y 21.5 % si tiene menos de 50. Aparte, el empleador paga 2 % de INATEC.',
+  },
+  {
+    pregunta: '¿El aguinaldo paga INSS o IR?',
+    respuesta:
+      'No. El décimo tercer mes está exento de todo impuesto, cotización y deducción (artículo 97 del Código del Trabajo y artículo 19 de la Ley de Concertación Tributaria).',
+  },
+];
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const schema = [
+  calculadoraSchema('Calculadora de salario neto (INSS e IR) Nicaragua', descripcion, url),
+  faqSchema(preguntas),
+  migasSchema(Astro.site, 'Salario neto con INSS e IR', Astro.url.pathname),
+];
+
+const fuentes = [
+  {
+    nombre: 'Ley No. 822, Ley de Concertación Tributaria, art. 19, 21 y 23',
+    detalle:
+      'La Gaceta No. 241, 17 de diciembre de 2012, con sus reformas (Leyes 891 y 987). Tabla progresiva del IR de rentas del trabajo y deducción del INSS.',
+  },
+  {
+    nombre: 'Decreto Presidencial No. 06-2019, reforma al Reglamento de la Ley de Seguridad Social, art. 11 y 16',
+    detalle:
+      'La Gaceta No. 21, 1 de febrero de 2019. Cuotas del régimen integral (laboral 7 %, patronal 21.5 % o 22.5 %) y eliminación del salario máximo cotizable.',
+  },
+];
+
+const tramoActivo = TABLA_IR.indexOf(r.tramo);
+---
+
+<Base titulo={titulo} descripcion={descripcion} schema={schema}>
+  <div class="contenedor">
+    <Encabezado
+      eyebrow="Salario neto"
+      titulo="Calculadora de salario neto con INSS e IR"
+      bajada="Escribe tu salario bruto mensual y mira cuánto te descuentan de INSS e IR y cuánto recibes en tu bolsillo. Actualizada con las tasas vigentes en Nicaragua."
+    />
+
+    <div class="calc">
+      <form class="calc-form tarjeta" id="form-salario" novalidate>
+        <div class="campo">
+          <label for="salario">Salario bruto mensual</label>
+          <div class="entrada">
+            <span class="prefijo">C$</span>
+            <input
+              id="salario"
+              name="salario"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="15,000"
+              aria-describedby="salario-ayuda"
+            />
+          </div>
+          <span class="ayuda" id="salario-ayuda">Lo que dice tu contrato, antes de descuentos.</span>
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta" id="empresa-et">¿Cuántos trabajadores tiene la empresa?</span>
+          <div class="segmentos" role="radiogroup" aria-labelledby="empresa-et">
+            <label><input type="radio" name="empresa" value="pequena" checked /> Menos de 50</label>
+            <label><input type="radio" name="empresa" value="grande" /> 50 o más</label>
+          </div>
+          <span class="ayuda">Solo cambia el INSS patronal; tu salario neto es el mismo.</span>
+        </div>
+
+        <p class="pista">
+          <Icono nombre="info" tam={14} />
+          <span>El cálculo se actualiza solo mientras escribes.</span>
+        </p>
+      </form>
+
+      <section class="calc-resultado tarjeta" aria-live="polite" aria-labelledby="res-titulo">
+        <h2 id="res-titulo" class="oculto-visual">Resultado</h2>
+        <div class="cifra">
+          <span class="etiqueta">Recibes al mes</span>
+          <span class="valor" data-r="neto">{cordobas(r.neto)}</span>
+          <span class="nota" data-r="nota-neto">
+            De {cordobas(r.bruto)} brutos te descuentan {cordobas(r.inssLaboral + r.irMensual)}
+          </span>
+        </div>
+
+        <ul class="desglose">
+          <li>
+            <span class="concepto">
+              <span class="punto" style="background: var(--texto-3)"></span>
+              <span class="dos-lineas">
+                <strong>Salario bruto</strong>
+                <span>Antes de descuentos</span>
+              </span>
+            </span>
+            <span class="monto" data-r="bruto">{cordobas(r.bruto)}</span>
+          </li>
+          <li>
+            <span class="concepto">
+              <span class="punto" style="background: var(--azul)"></span>
+              <span class="dos-lineas">
+                <strong>INSS laboral</strong>
+                <span>{porcentaje(INSS_LABORAL)} del salario bruto</span>
+              </span>
+            </span>
+            <span class="monto resta" data-r="inss">- {cordobas(r.inssLaboral)}</span>
+          </li>
+          <li>
+            <span class="concepto">
+              <span class="punto" style="background: var(--naranja)"></span>
+              <span class="dos-lineas">
+                <strong>IR (impuesto sobre la renta)</strong>
+                <span data-r="ir-detalle">
+                  {cordobas(r.irAnual)} al año ÷ 12
+                </span>
+              </span>
+            </span>
+            <span class="monto resta" data-r="ir">- {cordobas(r.irMensual)}</span>
+          </li>
+          <li class="fila-total">
+            <span class="concepto">
+              <span class="punto" style="background: var(--verde)"></span>
+              <span class="dos-lineas">
+                <strong>Salario neto</strong>
+                <span>Lo que llega a tu bolsillo</span>
+              </span>
+            </span>
+            <span class="monto total" data-r="neto2">{cordobas(r.neto)}</span>
+          </li>
+        </ul>
+
+        <div class="aparte">
+          <span class="titulo-aparte">
+            <Icono nombre="grafica" tam={15} />
+            Para el empleador (no se descuenta de tu salario)
+          </span>
+          <ul class="desglose">
+            <li>
+              <span class="dos-lineas">
+                <strong>INSS patronal</strong>
+                <span data-r="tasa-patronal">{porcentaje(r.tasaPatronal)} del salario bruto</span>
+              </span>
+              <span class="monto" data-r="patronal">{cordobas(r.inssPatronal)}</span>
+            </li>
+            <li>
+              <span class="dos-lineas">
+                <strong>Costo mensual del trabajador</strong>
+                <span>Salario + INSS patronal (sin INATEC 2 %)</span>
+              </span>
+              <span class="monto" data-r="costo">{cordobas(r.costoEmpleador)}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="explica" aria-label="Cómo se calcula">
+      <div class="tarjeta">
+        <span class="eyebrow">Paso a paso</span>
+        <h2>¿Cómo se calcula?</h2>
+        <ol>
+          <li>
+            <strong>INSS laboral:</strong> se descuenta el 7 % de tu salario bruto. No hay salario máximo
+            para cotizar.
+          </li>
+          <li>
+            <strong>Base del IR:</strong> al salario se le resta el INSS. Ese monto se multiplica por 12
+            para tener la renta neta del año.
+          </li>
+          <li>
+            <strong>IR del año:</strong> se busca en la tabla de la derecha el tramo que te toca: impuesto
+            base más el porcentaje sobre lo que pasa del límite.
+          </li>
+          <li>
+            <strong>IR del mes:</strong> el IR del año se divide entre 12.
+          </li>
+          <li>
+            <strong>Salario neto:</strong> salario bruto menos INSS menos IR.
+          </li>
+        </ol>
+        <p class="sub">
+          Ejemplo con C$ 15,000: INSS C$ 1,050; base anual C$ 167,400; IR del año C$ 10,110; IR del mes
+          C$ 842.50; recibes C$ 13,107.50.
+        </p>
+      </div>
+
+      <div class="tarjeta">
+        <span class="eyebrow">Ley 822, art. 23</span>
+        <h2>Tabla del IR para salarios</h2>
+        <p class="sub">Renta neta anual (salario menos INSS, por 12). Tu tramo aparece marcado.</p>
+        <div class="tabla-scroll">
+          <table class="tabla" id="tabla-ir">
+            <thead>
+              <tr>
+                <th scope="col">Renta anual</th>
+                <th scope="col">Impuesto base</th>
+                <th scope="col">% sobre exceso</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                TABLA_IR.map((t, i) => (
+                  <tr class:list={{ activo: i === tramoActivo }}>
+                    <td>
+                      {t.hasta === Infinity
+                        ? `Más de ${cordobas(t.desde).replace('.00', '')}`
+                        : t.desde === 0
+                          ? `Hasta ${cordobas(t.hasta).replace('.00', '')}`
+                          : `${cordobas(t.desde + 0.01)} a ${cordobas(t.hasta).replace('.00', '')}`}
+                    </td>
+                    <td>{t.base === 0 ? <span class="vacio">—</span> : cordobas(t.base).replace('.00', '')}</td>
+                    <td>{porcentaje(t.tasa)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="sub">
+          INSS patronal: {porcentaje(INSS_PATRONAL_MENOS_50)} (menos de 50 trabajadores) o {
+            porcentaje(INSS_PATRONAL_50_O_MAS)
+          } (50 o más).
+        </p>
+      </div>
+    </section>
+
+    <Faq preguntas={preguntas} />
+    <Fuentes fuentes={fuentes} />
+  </div>
+</Base>
+
+<script>
+  import { calcularSalarioNeto, cordobas, porcentaje, TABLA_IR } from '../lib/nicaragua.ts';
+
+  const form = document.getElementById('form-salario') as HTMLFormElement;
+  const entrada = document.getElementById('salario') as HTMLInputElement;
+  const filasTabla = document.querySelectorAll<HTMLTableRowElement>('#tabla-ir tbody tr');
+
+  const poner = (clave: string, texto: string) => {
+    const el = document.querySelector(`[data-r="${clave}"]`);
+    if (el) el.textContent = texto;
+  };
+
+  /** Lee el número aunque tenga comas o espacios: "15,000" -> 15000 */
+  const leerMonto = (texto: string) => {
+    const limpio = texto.replace(/[^\d.]/g, '');
+    const n = parseFloat(limpio);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  function actualizar() {
+    const bruto = leerMonto(entrada.value);
+    const grande = (form.elements.namedItem('empresa') as RadioNodeList).value === 'grande';
+    const r = calcularSalarioNeto(bruto, { empleadorGrande: grande });
+
+    poner('neto', cordobas(r.neto));
+    poner('neto2', cordobas(r.neto));
+    poner('nota-neto', `De ${cordobas(r.bruto)} brutos te descuentan ${cordobas(r.inssLaboral + r.irMensual)}`);
+    poner('bruto', cordobas(r.bruto));
+    poner('inss', `- ${cordobas(r.inssLaboral)}`);
+    poner('ir', `- ${cordobas(r.irMensual)}`);
+    poner(
+      'ir-detalle',
+      r.irAnual === 0 ? 'Exento: tu renta anual no pasa de C$ 100,000' : `${cordobas(r.irAnual)} al año ÷ 12`,
+    );
+    poner('tasa-patronal', `${porcentaje(r.tasaPatronal)} del salario bruto`);
+    poner('patronal', cordobas(r.inssPatronal));
+    poner('costo', cordobas(r.costoEmpleador));
+
+    const activo = TABLA_IR.indexOf(r.tramo);
+    filasTabla.forEach((fila, i) => fila.classList.toggle('activo', bruto > 0 && i === activo));
+
+    // Guarda el salario en la dirección para poder compartir el resultado
+    const url = new URL(location.href);
+    if (bruto > 0) url.searchParams.set('salario', String(bruto));
+    else url.searchParams.delete('salario');
+    history.replaceState(null, '', url);
+  }
+
+  // Da formato con comas al salir del campo: 15000 -> 15,000
+  entrada.addEventListener('blur', () => {
+    const n = leerMonto(entrada.value);
+    if (n > 0) entrada.value = n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  });
+  form.addEventListener('input', actualizar);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    actualizar();
+  });
+
+  // Si la dirección trae ?salario=..., úsalo
+  const inicial = new URL(location.href).searchParams.get('salario');
+  if (inicial && leerMonto(inicial) > 0) {
+    entrada.value = leerMonto(inicial).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    actualizar();
+  }
+</script>

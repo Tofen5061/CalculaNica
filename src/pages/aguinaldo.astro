@@ -1,0 +1,449 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Faq from '../components/Faq.astro';
+import Fuentes from '../components/Fuentes.astro';
+import Icono from '../components/Icono.astro';
+import '../styles/calculadora.css';
+import { aguinaldoPorDias, cordobas } from '../lib/nicaragua.ts';
+import { faqSchema, calculadoraSchema, migasSchema, type Pregunta } from '../lib/seo.ts';
+
+// Año del aguinaldo al compilar. En el navegador se recalcula con la fecha de hoy.
+const ANIO = new Date().getFullYear();
+
+const titulo = `Calcular aguinaldo Nicaragua ${ANIO}: décimo tercer mes`;
+const descripcion = `Calculadora gratis de aguinaldo en Nicaragua ${ANIO}. Pon tu salario y desde cuándo trabajas y mira cuánto te toca de décimo tercer mes y hasta cuándo te lo deben pagar.`;
+
+const EJEMPLO = 12000;
+const r = aguinaldoPorDias(EJEMPLO, 360);
+
+const preguntas: Pregunta[] = [
+  {
+    pregunta: '¿Cuándo se paga el aguinaldo en Nicaragua?',
+    respuesta: `Dentro de los primeros diez días de diciembre, es decir, a más tardar el 10 de diciembre. Si terminas tu contrato antes, te lo deben pagar dentro de los diez días siguientes a tu salida (artículo 95 del Código del Trabajo).`,
+  },
+  {
+    pregunta: '¿Cómo se calcula el aguinaldo proporcional?',
+    respuesta:
+      'Por cada mes trabajado te tocan 2.5 días de salario. En la práctica: salario mensual × días trabajados ÷ 360, contando el periodo del 1 de diciembre al 30 de noviembre. Si trabajaste el año completo, recibes un mes de salario.',
+  },
+  {
+    pregunta: '¿Al aguinaldo le quitan INSS o IR?',
+    respuesta:
+      'No. El décimo tercer mes está exento de todo impuesto, cotización y deducción, y no se puede embargar salvo por pensión de alimentos (artículo 97 del Código del Trabajo).',
+  },
+  {
+    pregunta: '¿Qué pasa si el empleador paga tarde el aguinaldo?',
+    respuesta:
+      'Por cada día de atraso debe pagarte un día de salario adicional como indemnización (artículo 95). Puedes poner la queja en el Ministerio del Trabajo (MITRAB).',
+  },
+  {
+    pregunta: 'Si gano por comisión o al destajo, ¿con qué salario se calcula?',
+    respuesta:
+      'Con el salario más alto que recibiste en los últimos seis meses (artículo 94). Si tu salario es fijo, se usa el último mes. Las vacaciones, permisos, asuetos y subsidios por enfermedad cuentan como tiempo trabajado (artículo 96).',
+  },
+];
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const schema = [
+  calculadoraSchema('Calculadora de aguinaldo Nicaragua', descripcion, url),
+  faqSchema(preguntas),
+  migasSchema(Astro.site, 'Aguinaldo', Astro.url.pathname),
+];
+
+const fuentes = [
+  {
+    nombre: 'Código del Trabajo de Nicaragua (Ley No. 185), art. 93 a 98',
+    detalle:
+      'La Gaceta No. 205, 30 de octubre de 1996. Derecho al décimo tercer mes, salario base, fecha de pago, tiempo que cuenta y exención de impuestos.',
+  },
+  {
+    nombre: 'Ley No. 822, Ley de Concertación Tributaria, art. 19',
+    detalle: 'El aguinaldo está exento del IR hasta el monto que fija el Código del Trabajo.',
+  },
+];
+---
+
+<Base titulo={titulo} descripcion={descripcion} schema={schema}>
+  <div class="contenedor">
+    <Encabezado
+      eyebrow="Aguinaldo"
+      titulo="Calculadora de aguinaldo (décimo tercer mes)"
+      bajada="Escribe tu salario y desde cuándo trabajas. Te decimos cuánto te toca de aguinaldo y la fecha límite para que te lo paguen."
+    />
+
+    <div class="calc">
+      <form class="calc-form tarjeta" id="form-aguinaldo" novalidate>
+        <div class="campo">
+          <label for="salario">Salario mensual</label>
+          <div class="entrada">
+            <span class="prefijo">C$</span>
+            <input
+              id="salario"
+              name="salario"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="12,000"
+              aria-describedby="salario-ayuda"
+            />
+          </div>
+          <span class="ayuda" id="salario-ayuda">
+            Tu último salario. Si ganas por comisión, el más alto de los últimos 6 meses.
+          </span>
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta" id="modo-et">¿Cómo quieres contar el tiempo?</span>
+          <div class="segmentos" role="radiogroup" aria-labelledby="modo-et">
+            <label><input type="radio" name="modo" value="fecha" checked /> Por fecha de ingreso</label>
+            <label><input type="radio" name="modo" value="meses" /> Por meses</label>
+          </div>
+        </div>
+
+        <div class="grupo" data-modo="fecha">
+          <div class="campo">
+            <label for="inicio">Fecha en que empezaste a trabajar</label>
+            <div class="entrada">
+              <input id="inicio" name="inicio" type="date" aria-describedby="inicio-ayuda" />
+            </div>
+            <span class="ayuda" id="inicio-ayuda">
+              Si empezaste antes del <span data-r="inicio-periodo">1 de diciembre de {ANIO - 1}</span>, puedes
+              dejarlo vacío: cuenta el año completo.
+            </span>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="ya-no" name="ya-no" />
+            <span>Ya no trabajo ahí</span>
+          </label>
+
+          <div class="campo" id="campo-salida" hidden>
+            <label for="salida">Fecha de salida</label>
+            <div class="entrada">
+              <input id="salida" name="salida" type="date" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo fila-2" data-modo="meses" hidden>
+          <div class="campo">
+            <label for="meses">Meses completos</label>
+            <div class="entrada">
+              <input id="meses" name="meses" type="number" inputmode="numeric" min="0" max="12" value="12" />
+            </div>
+          </div>
+          <div class="campo">
+            <label for="dias">Días extra</label>
+            <div class="entrada">
+              <input id="dias" name="dias" type="number" inputmode="numeric" min="0" max="29" value="0" />
+            </div>
+          </div>
+          <span class="ayuda fila-completa">
+            Cuenta del 1 de diciembre al 30 de noviembre. 12 meses = año completo.
+          </span>
+        </div>
+      </form>
+
+      <section class="calc-resultado tarjeta" aria-live="polite" aria-labelledby="res-titulo">
+        <h2 id="res-titulo" class="oculto-visual">Resultado</h2>
+        <div class="cifra">
+          <span class="etiqueta">Tu aguinaldo</span>
+          <span class="valor" data-r="aguinaldo">{cordobas(r.aguinaldo)}</span>
+          <span class="nota" data-r="nota">Año completo: un mes de salario</span>
+        </div>
+
+        <div class="aviso-rojo" id="aviso-corto" hidden>
+          <Icono nombre="alerta" tam={15} />
+          <span>
+            Con menos de un mes trabajado en el periodo, el Código del Trabajo no da aguinaldo
+            proporcional (art. 93).
+          </span>
+        </div>
+
+        <ul class="desglose">
+          <li>
+            <span class="dos-lineas">
+              <strong>Tiempo trabajado en el periodo</strong>
+              <span data-r="periodo">1 dic {ANIO - 1} al 30 nov {ANIO}</span>
+            </span>
+            <span class="monto" data-r="tiempo">12 meses</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Días de salario que te tocan</strong>
+              <span>2.5 días por cada mes trabajado</span>
+            </span>
+            <span class="monto" data-r="dias-salario">30 días</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Salario diario</strong>
+              <span>Salario mensual ÷ 30</span>
+            </span>
+            <span class="monto" data-r="diario">{cordobas(EJEMPLO / 30)}</span>
+          </li>
+          <li class="fila-total">
+            <span class="concepto">
+              <span class="punto" style="background: var(--verde)"></span>
+              <span class="dos-lineas">
+                <strong>Aguinaldo a recibir</strong>
+                <span>Sin INSS ni IR</span>
+              </span>
+            </span>
+            <span class="monto total" data-r="aguinaldo2">{cordobas(r.aguinaldo)}</span>
+          </li>
+        </ul>
+
+        <div class="aparte">
+          <span class="titulo-aparte">
+            <Icono nombre="calendario" tam={15} />
+            <span data-r="limite-titulo">Fecha límite: 10 de diciembre de {ANIO}</span>
+          </span>
+          <span class="sub" data-r="limite-detalle">
+            Si te pagan tarde, te deben un día de salario extra por cada día de atraso.
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <section class="explica" aria-label="Cómo se calcula">
+      <div class="tarjeta">
+        <span class="eyebrow">Paso a paso</span>
+        <h2>¿Cómo se calcula el aguinaldo?</h2>
+        <ol>
+          <li>
+            <strong>Periodo:</strong> se cuenta del 1 de diciembre del año anterior al 30 de noviembre
+            del año actual.
+          </li>
+          <li>
+            <strong>Año completo:</strong> si trabajaste todo el periodo, te toca un mes de salario.
+          </li>
+          <li>
+            <strong>Menos de un año:</strong> te tocan 2.5 días de salario por cada mes trabajado.
+            Fórmula: salario × días trabajados ÷ 360.
+          </li>
+          <li>
+            <strong>Salario que se usa:</strong> el último mes. Si ganas por comisión, obra o destajo, el
+            más alto de los últimos seis meses.
+          </li>
+          <li>
+            <strong>Pago:</strong> completo, sin descuentos de INSS ni IR, a más tardar el 10 de
+            diciembre.
+          </li>
+        </ol>
+        <p class="sub">
+          Ejemplo: entraste el 15 de marzo y ganas C$ 15,000. Del 15 de marzo al 30 de noviembre son 8
+          meses y 16 días (256 días). Aguinaldo: 15,000 × 256 ÷ 360 = C$ 10,666.67.
+        </p>
+      </div>
+
+      <div class="tarjeta">
+        <span class="eyebrow">Código del Trabajo</span>
+        <h2>Lo que dice la ley</h2>
+        <ul class="ley">
+          <li>
+            <Icono nombre="check" tam={15} class="ok" />
+            <span><strong>Art. 93.</strong> Un mes de salario por año trabajado, o la parte proporcional.</span>
+          </li>
+          <li>
+            <Icono nombre="check" tam={15} class="ok" />
+            <span><strong>Art. 94.</strong> Se paga con el último salario; si es variable, con el más alto de los últimos 6 meses.</span>
+          </li>
+          <li>
+            <Icono nombre="check" tam={15} class="ok" />
+            <span><strong>Art. 95.</strong> Pago en los primeros 10 días de diciembre o 10 días después de terminar el contrato.</span>
+          </li>
+          <li>
+            <Icono nombre="check" tam={15} class="ok" />
+            <span><strong>Art. 96.</strong> Vacaciones, permisos, asuetos y subsidios cuentan como tiempo trabajado.</span>
+          </li>
+          <li>
+            <Icono nombre="check" tam={15} class="ok" />
+            <span><strong>Art. 97.</strong> Exento de impuestos y descuentos; no se puede embargar salvo por alimentos.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <Faq preguntas={preguntas} />
+    <Fuentes fuentes={fuentes} />
+  </div>
+</Base>
+
+<style>
+  .grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .fila-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .fila-2[hidden] {
+    display: none;
+  }
+  .fila-completa {
+    grid-column: 1 / -1;
+  }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--naranja);
+    margin: 0;
+  }
+  .ley {
+    list-style: none;
+    padding: 0 !important;
+  }
+  .ley li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .ley :global(.ok) {
+    color: var(--verde);
+    margin-top: 4px;
+  }
+</style>
+
+<script>
+  import {
+    aguinaldoPorDias,
+    aguinaldoPorFechas,
+    leerFecha,
+    cordobas,
+    redondear,
+  } from '../lib/nicaragua.ts';
+
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  const form = document.getElementById('form-aguinaldo') as HTMLFormElement;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const salario = $<HTMLInputElement>('salario');
+  const inicio = $<HTMLInputElement>('inicio');
+  const salida = $<HTMLInputElement>('salida');
+  const yaNo = $<HTMLInputElement>('ya-no');
+  const meses = $<HTMLInputElement>('meses');
+  const dias = $<HTMLInputElement>('dias');
+
+  // El aguinaldo de este año cubre del 1 dic del año pasado al 30 nov de este año.
+  const hoy = new Date();
+  const anio = hoy.getFullYear();
+  inicio.max = `${anio}-11-30`;
+  salida.max = `${anio}-11-30`;
+  salida.min = `${anio - 1}-12-01`;
+
+  const poner = (clave: string, texto: string) => {
+    const el = document.querySelector(`[data-r="${clave}"]`);
+    if (el) el.textContent = texto;
+  };
+  const leerMonto = (texto: string) => {
+    const n = parseFloat(texto.replace(/[^\d.]/g, ''));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const textoFecha = (iso: string) => {
+    const f = leerFecha(iso);
+    return f ? `${f.dia} ${MESES[f.mes - 1]} ${f.anio}` : '';
+  };
+
+  function actualizar() {
+    const modo = (form.elements.namedItem('modo') as RadioNodeList).value;
+    document.querySelectorAll<HTMLElement>('[data-modo]').forEach((g) => {
+      g.hidden = g.dataset.modo !== modo;
+    });
+    $('campo-salida').hidden = !yaNo.checked;
+
+    const sueldo = leerMonto(salario.value);
+    let r;
+    let periodo = `1 dic ${anio - 1} al 30 nov ${anio}`;
+
+    if (modo === 'meses') {
+      const m = Math.min(12, Math.max(0, Math.floor(+meses.value || 0)));
+      const d = m >= 12 ? 0 : Math.min(29, Math.max(0, Math.floor(+dias.value || 0)));
+      r = aguinaldoPorDias(sueldo, m * 30 + d);
+    } else {
+      const fInicio = leerFecha(inicio.value) ?? { anio: anio - 1, mes: 12, dia: 1 };
+      const fSalida = yaNo.checked ? leerFecha(salida.value) : null;
+      r = aguinaldoPorFechas(sueldo, fInicio, anio, fSalida);
+      const desde = inicio.value && inicio.value > `${anio - 1}-12-01` ? textoFecha(inicio.value) : `1 dic ${anio - 1}`;
+      const hasta = fSalida && salida.value < `${anio}-11-30` ? textoFecha(salida.value) : `30 nov ${anio}`;
+      periodo = `${desde} al ${hasta}`;
+    }
+
+    const tiempo =
+      r.completo
+        ? '12 meses'
+        : [r.meses ? `${r.meses} ${r.meses === 1 ? 'mes' : 'meses'}` : '', r.diasSueltos ? `${r.diasSueltos} ${r.diasSueltos === 1 ? 'día' : 'días'}` : '']
+            .filter(Boolean)
+            .join(' y ') || '0 días';
+
+    poner('aguinaldo', cordobas(r.aguinaldo));
+    poner('aguinaldo2', cordobas(r.aguinaldo));
+    poner(
+      'nota',
+      r.completo
+        ? 'Año completo: un mes de salario'
+        : `Proporcional a ${r.dias} días trabajados`,
+    );
+    poner('periodo', periodo);
+    poner('tiempo', tiempo);
+    poner(
+      'dias-salario',
+      r.menosDeUnMes ? '—' : `${r.diasDeSalario.toLocaleString('en-US', { maximumFractionDigits: 2 })} días`,
+    );
+    poner('diario', cordobas(redondear(sueldo / 30)));
+    $('aviso-corto').hidden = !(r.menosDeUnMes && sueldo > 0);
+
+    // Fecha límite: 10 de diciembre, o 10 días después de la salida
+    if (yaNo.checked && modo === 'fecha' && leerFecha(salida.value)) {
+      const s = new Date(salida.value + 'T12:00:00');
+      s.setDate(s.getDate() + 10);
+      poner('limite-titulo', `Fecha límite: ${s.getDate()} ${MESES[s.getMonth()]} ${s.getFullYear()}`);
+      poner('limite-detalle', 'Al terminar el contrato, te lo deben pagar dentro de los 10 días siguientes.');
+    } else {
+      // Días de calendario entre hoy y el 10 de diciembre (sin contar horas)
+      const limite = Date.UTC(anio, 11, 10);
+      const hoyUTC = Date.UTC(anio, hoy.getMonth(), hoy.getDate());
+      const faltan = Math.round((limite - hoyUTC) / 86_400_000);
+      const atraso = 'Si te pagan tarde, te deben un día de salario extra por cada día de atraso.';
+      poner('limite-titulo', `Fecha límite: 10 de diciembre de ${anio}`);
+      poner(
+        'limite-detalle',
+        faltan > 0
+          ? `Faltan ${faltan} ${faltan === 1 ? 'día' : 'días'}. ${atraso}`
+          : faltan === 0
+            ? `Hoy es el último día para pagarlo. ${atraso}`
+            : `Ya pasó la fecha. ${atraso}`,
+      );
+    }
+  }
+
+  salario.addEventListener('blur', () => {
+    const n = leerMonto(salario.value);
+    if (n > 0) salario.value = n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  });
+  form.addEventListener('input', actualizar);
+  form.addEventListener('change', actualizar);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    actualizar();
+  });
+
+  const inicial = new URL(location.href).searchParams.get('salario');
+  if (inicial && leerMonto(inicial) > 0) {
+    salario.value = leerMonto(inicial).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+  poner('inicio-periodo', `1 de diciembre de ${anio - 1}`);
+  actualizar();
+</script>

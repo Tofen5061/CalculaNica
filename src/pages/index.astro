@@ -1,0 +1,223 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import { CALCULADORAS, SITIO } from '../data/sitio.ts';
+
+const titulo = 'Calculadoras laborales de Nicaragua: salario neto, INSS, IR y aguinaldo';
+const descripcion = SITIO.descripcion;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Calculadoras Tofen',
+    itemListElement: CALCULADORAS.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.titulo,
+      url: new URL(c.ruta, Astro.site).href,
+    })),
+  },
+];
+
+const ventajas = [
+  { titulo: 'Gratis y sin registro', texto: 'Abre, escribe tu salario y listo.' },
+  { titulo: 'Con la ley vigente', texto: 'Tasas y tablas revisadas con fuentes oficiales.' },
+  { titulo: 'Pensado para el celular', texto: 'Rápido aunque tengas poca señal.' },
+];
+---
+
+<Base titulo={titulo} descripcion={descripcion} schema={schema}>
+  <div class="contenedor">
+    <section class="hero">
+      <span class="eyebrow">Nicaragua · {new Date().getFullYear()}</span>
+      <h1>Calcula tu salario y tus prestaciones en segundos</h1>
+      <p class="sub">
+        Calculadoras gratis, claras y al día con la ley nicaragüense. Sin letra pequeña: te mostramos
+        cada paso del cálculo.
+      </p>
+    </section>
+
+    <section aria-labelledby="lista-titulo">
+      <h2 id="lista-titulo" class="oculto-visual">Calculadoras</h2>
+      <ul class="lista">
+        {
+          CALCULADORAS.map((c) => (
+            <li>
+              <a class="item tarjeta" href={c.ruta}>
+                <span class="item-icono">
+                  <Icono nombre={c.icono} tam={18} />
+                </span>
+                <span class="item-texto">
+                  <strong>
+                    {c.titulo}
+                    {c.nuevo && <span class="mini-etiqueta">Temporada</span>}
+                  </strong>
+                  <span class="sub">{c.descripcion}</span>
+                </span>
+                <Icono nombre="flecha" tam={16} class="item-flecha" />
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <div class="item item-pronto">
+            <span class="item-icono apagado">
+              <Icono nombre="grafica" tam={18} />
+            </span>
+            <span class="item-texto">
+              <strong>
+                Liquidación, vacaciones e indemnización
+                <span class="mini-etiqueta">Próximamente</span>
+              </strong>
+              <span class="sub">Estamos preparando más calculadoras.</span>
+            </span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="ventajas" aria-label="Por qué usar estas calculadoras">
+      {
+        ventajas.map((v) => (
+          <div class="ventaja">
+            <Icono nombre="check" tam={16} class="ok" />
+            <span class="dos-lineas">
+              <strong>{v.titulo}</strong>
+              <span class="sub">{v.texto}</span>
+            </span>
+          </div>
+        ))
+      }
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding: 36px 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 680px;
+  }
+  @media (min-width: 720px) {
+    .hero {
+      padding: 56px 0 32px;
+    }
+  }
+  .hero .sub {
+    font-size: 15px;
+  }
+
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .lista {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .lista li {
+    display: flex;
+  }
+  .item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    color: var(--texto);
+    transition:
+      border-color 150ms ease,
+      background 150ms ease;
+  }
+  a.item:hover {
+    text-decoration: none;
+    border-color: var(--durazno-borde);
+  }
+  a.item:hover :global(.item-flecha) {
+    color: var(--naranja-texto);
+    transform: translateX(2px);
+  }
+  .item-icono {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 10px;
+    background: var(--durazno);
+    color: var(--naranja-texto);
+  }
+  .item-icono.apagado {
+    background: var(--hover);
+    color: var(--texto-3);
+  }
+  .item-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .item-texto strong {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .item-texto .sub {
+    font-size: 13px;
+  }
+  .item :global(.item-flecha) {
+    color: var(--texto-3);
+    transition:
+      transform 150ms ease,
+      color 150ms ease;
+  }
+  .item-pronto {
+    border: 1px dashed var(--borde-fuerte);
+    border-radius: var(--radio-panel);
+  }
+  .item-pronto strong {
+    color: var(--texto-2);
+  }
+
+  .ventajas {
+    margin-top: 28px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .ventajas {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .ventaja {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ventaja :global(.ok) {
+    color: var(--verde);
+    margin-top: 3px;
+  }
+  .dos-lineas {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.4;
+  }
+  .dos-lineas .sub {
+    font-size: 13px;
+  }
+</style>

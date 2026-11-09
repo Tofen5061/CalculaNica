@@ -232,3 +232,43 @@
 [hidden] {
   display: none !important;
 }
+
+/* Grupos de campos compartidos */
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fila-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fila-completa {
+  grid-column: 1 / -1;
+}
+.ley {
+  list-style: none;
+  padding: 0 !important;
+}
+.ley li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ley .ok {
+  color: var(--verde);
+  margin-top: 4px;
+}
+.monto.cero {
+  color: var(--texto-3);
+}
+/* Evita que los campos de fecha empujen el ancho en celulares */
+.fila-2 > .campo {
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  .fila-2 {
+    grid-template-columns: 1fr;
+  }
+}

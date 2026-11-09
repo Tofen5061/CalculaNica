@@ -1,0 +1,251 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Faq from '../components/Faq.astro';
+import Fuentes from '../components/Fuentes.astro';
+import Icono from '../components/Icono.astro';
+import '../styles/calculadora.css';
+import { diasVacacionesAcumulados, pagoVacaciones, cordobas } from '../lib/nicaragua.ts';
+import { faqSchema, calculadoraSchema, migasSchema, type Pregunta } from '../lib/seo.ts';
+
+const titulo = 'Calcular vacaciones en Nicaragua: días acumulados y pago';
+const descripcion =
+  'Calculadora gratis de vacaciones en Nicaragua: cuántos días llevas acumulados (15 por cada 6 meses), cuántos te quedan y cuánto te deben pagar por ellos.';
+
+// Ejemplo inicial: 8 meses trabajados, salario C$ 12,000
+const EJ_SALARIO = 12000;
+const ejDias = diasVacacionesAcumulados(240);
+const ejPago = pagoVacaciones(EJ_SALARIO, ejDias);
+
+const preguntas: Pregunta[] = [
+  {
+    pregunta: '¿Cuántos días de vacaciones me tocan en Nicaragua?',
+    respuesta:
+      'Quince días de descanso pagado por cada seis meses de trabajo continuo con el mismo empleador (artículo 76 del Código del Trabajo). Es lo mismo que 2.5 días por mes, o 30 días al año.',
+  },
+  {
+    pregunta: '¿Cómo se calcula el pago de las vacaciones?',
+    respuesta:
+      'Se divide tu último salario ordinario entre 30 para tener el salario diario, y se multiplica por los días de vacaciones. Si tu salario es variable, se usa el promedio de los últimos seis meses (artículo 78).',
+  },
+  {
+    pregunta: '¿Me pagan las vacaciones que no tomé si me voy de la empresa?',
+    respuesta:
+      'Sí. Cualquiera que sea el motivo de salida, el empleador debe pagarte la parte proporcional de vacaciones que tengas acumuladas (artículos 42 y 77).',
+  },
+  {
+    pregunta: '¿Las incapacidades o permisos cuentan para las vacaciones?',
+    respuesta:
+      'Sí. La interrupción del trabajo por enfermedad, permiso u otra causa justa no corta la suma de días que te dan derecho a vacaciones (artículo 79).',
+  },
+];
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const schema = [
+  calculadoraSchema('Calculadora de vacaciones Nicaragua', descripcion, url),
+  faqSchema(preguntas),
+  migasSchema(Astro.site, 'Vacaciones', Astro.url.pathname),
+];
+
+const fuentes = [
+  {
+    nombre: 'Código del Trabajo de Nicaragua (Ley No. 185), art. 76 a 79',
+    detalle:
+      'La Gaceta No. 205, 30 de octubre de 1996. Quince días por cada seis meses, pago con el último salario ordinario y tiempo que cuenta.',
+  },
+  {
+    nombre: 'Código del Trabajo, art. 42 y 77',
+    detalle: 'Al terminar el contrato se pagan las vacaciones proporcionales, sea cual sea la causa.',
+  },
+];
+---
+
+<Base titulo={titulo} descripcion={descripcion} schema={schema}>
+  <div class="contenedor">
+    <Encabezado
+      eyebrow="Vacaciones"
+      titulo="Calculadora de vacaciones"
+      bajada="Mira cuántos días de vacaciones llevas acumulados, cuántos te quedan y cuánto valen en córdobas."
+    />
+
+    <div class="calc">
+      <form class="calc-form tarjeta" id="form-vacaciones" novalidate>
+        <div class="campo">
+          <label for="salario">Salario mensual</label>
+          <div class="entrada">
+            <span class="prefijo">C$</span>
+            <input id="salario" type="text" inputmode="decimal" autocomplete="off" value="12,000" />
+          </div>
+          <span class="ayuda">Tu último salario. Si es variable, el promedio de los últimos 6 meses.</span>
+        </div>
+
+        <div class="campo">
+          <label for="desde">Cuentas desde</label>
+          <div class="entrada"><input id="desde" type="date" /></div>
+          <span class="ayuda">Tu fecha de ingreso, o el día desde que no te han dado ni pagado vacaciones.</span>
+        </div>
+
+        <div class="campo">
+          <label for="hasta">Hasta</label>
+          <div class="entrada"><input id="hasta" type="date" /></div>
+          <span class="ayuda">Hoy, o tu fecha de salida si ya no trabajas ahí.</span>
+        </div>
+
+        <div class="campo">
+          <label for="tomados">Días de vacaciones que ya tomaste en ese tiempo</label>
+          <div class="entrada">
+            <input id="tomados" type="number" inputmode="decimal" min="0" step="0.5" value="0" />
+          </div>
+        </div>
+      </form>
+
+      <section class="calc-resultado tarjeta" aria-live="polite" aria-labelledby="res-titulo">
+        <h2 id="res-titulo" class="oculto-visual">Resultado</h2>
+        <div class="cifra">
+          <span class="etiqueta">Valor de tus vacaciones pendientes</span>
+          <span class="valor" data-r="pago">{cordobas(ejPago)}</span>
+          <span class="nota" data-r="nota">{ejDias} días pendientes</span>
+        </div>
+
+        <div class="aviso-rojo" id="aviso-fechas" hidden>
+          <Icono nombre="alerta" tam={15} />
+          <span>La fecha "hasta" debe ser después de la fecha "desde".</span>
+        </div>
+
+        <ul class="desglose">
+          <li>
+            <span class="dos-lineas">
+              <strong>Tiempo trabajado</strong>
+              <span data-r="rango">8 meses de ejemplo</span>
+            </span>
+            <span class="monto" data-r="tiempo">8 meses</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Días acumulados</strong>
+              <span>2.5 días por cada mes trabajado</span>
+            </span>
+            <span class="monto" data-r="acumulados">{ejDias} días</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Días que ya tomaste</strong>
+              <span>Se restan de los acumulados</span>
+            </span>
+            <span class="monto resta" data-r="tomados">- 0 días</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Salario diario</strong>
+              <span>Salario mensual ÷ 30</span>
+            </span>
+            <span class="monto" data-r="diario">{cordobas(EJ_SALARIO / 30)}</span>
+          </li>
+          <li class="fila-total">
+            <span class="concepto">
+              <span class="punto" style="background: var(--verde)"></span>
+              <span class="dos-lineas">
+                <strong>Días pendientes</strong>
+                <span>Para descansar o para que te los paguen al salir</span>
+              </span>
+            </span>
+            <span class="monto total" data-r="pendientes">{ejDias} días</span>
+          </li>
+        </ul>
+
+        <p class="pista">
+          <Icono nombre="info" tam={14} />
+          <span>Si te pagan las vacaciones en dinero, a ese monto se le descuenta INSS (7 %) y, si aplica, IR.</span>
+        </p>
+      </section>
+    </div>
+
+    <section class="explica" aria-label="Cómo se calcula">
+      <div class="tarjeta">
+        <span class="eyebrow">Paso a paso</span>
+        <h2>¿Cómo se calculan las vacaciones?</h2>
+        <ol>
+          <li><strong>Días acumulados:</strong> 15 días por cada 6 meses, o sea 2.5 días por mes trabajado.</li>
+          <li><strong>Días pendientes:</strong> acumulados menos los que ya tomaste.</li>
+          <li><strong>Salario diario:</strong> tu salario mensual entre 30.</li>
+          <li><strong>Valor:</strong> salario diario por días pendientes.</li>
+        </ol>
+        <p class="sub">
+          Ejemplo: 8 meses trabajados con C$ 12,000 de salario. Acumulas 8 × 2.5 = 20 días. El salario
+          diario es C$ 400, así que tus vacaciones valen C$ 8,000.
+        </p>
+      </div>
+      <div class="tarjeta">
+        <span class="eyebrow">Código del Trabajo</span>
+        <h2>Lo que dice la ley</h2>
+        <ul class="ley">
+          <li><Icono nombre="check" tam={15} class="ok" /><span><strong>Art. 76.</strong> 15 días de descanso pagado por cada 6 meses de trabajo continuo.</span></li>
+          <li><Icono nombre="check" tam={15} class="ok" /><span><strong>Art. 77.</strong> Al terminar el contrato se pagan los salarios y las prestaciones proporcionales.</span></li>
+          <li><Icono nombre="check" tam={15} class="ok" /><span><strong>Art. 78.</strong> Se pagan con el último salario ordinario; si es variable, con el promedio de 6 meses.</span></li>
+          <li><Icono nombre="check" tam={15} class="ok" /><span><strong>Art. 79.</strong> Enfermedad o permisos no cortan el tiempo para ganar vacaciones.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <Faq preguntas={preguntas} />
+    <Fuentes fuentes={fuentes} />
+  </div>
+</Base>
+
+<script>
+  import {
+    diasVacacionesAcumulados,
+    pagoVacaciones,
+    diasComerciales,
+    leerFecha,
+    textoAntiguedad,
+    cordobas,
+    redondear,
+  } from '../lib/nicaragua.ts';
+  import { poner, leerMonto, formatoAlSalir, hoyISO, numero } from '../lib/dom.ts';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const form = document.getElementById('form-vacaciones') as HTMLFormElement;
+  const salario = $('salario');
+  const desde = $('desde');
+  const hasta = $('hasta');
+  const tomados = $('tomados');
+
+  // Valores iniciales: exactamente 8 meses hasta hoy (se cuentan el primer y el último día)
+  const hoy = new Date();
+  const hace8 = new Date(hoy.getFullYear(), hoy.getMonth() - 8, hoy.getDate() + 1);
+  const p = (n: number) => String(n).padStart(2, '0');
+  desde.value = `${hace8.getFullYear()}-${p(hace8.getMonth() + 1)}-${p(hace8.getDate())}`;
+  hasta.value = hoyISO();
+
+  function actualizar() {
+    const sueldo = leerMonto(salario.value);
+    const f1 = leerFecha(desde.value);
+    const f2 = leerFecha(hasta.value);
+    const malas = !!(f1 && f2 && desde.value > hasta.value);
+    (document.getElementById('aviso-fechas') as HTMLElement).hidden = !malas;
+
+    const dias = f1 && f2 && !malas ? diasComerciales(f1, f2) : 0;
+    const acumulados = diasVacacionesAcumulados(dias);
+    const usados = Math.max(0, parseFloat(tomados.value) || 0);
+    const pendientes = redondear(Math.max(0, acumulados - usados));
+
+    poner('pago', cordobas(pagoVacaciones(sueldo, pendientes)));
+    poner('nota', `${numero(pendientes)} ${pendientes === 1 ? 'día pendiente' : 'días pendientes'}`);
+    poner('rango', f1 && f2 ? `Del ${desde.value.split('-').reverse().join('/')} al ${hasta.value.split('-').reverse().join('/')}` : 'Elige las fechas');
+    poner('tiempo', textoAntiguedad(dias));
+    poner('acumulados', `${numero(acumulados)} días`);
+    poner('tomados', `- ${numero(usados)} días`);
+    poner('diario', cordobas(redondear(sueldo / 30)));
+    poner('pendientes', `${numero(pendientes)} días`);
+  }
+
+  formatoAlSalir(salario);
+  form.addEventListener('input', actualizar);
+  form.addEventListener('change', actualizar);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    actualizar();
+  });
+  actualizar();
+</script>

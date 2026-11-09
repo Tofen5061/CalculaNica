@@ -1,0 +1,285 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Faq from '../components/Faq.astro';
+import Fuentes from '../components/Fuentes.astro';
+import Icono from '../components/Icono.astro';
+import '../styles/calculadora.css';
+import { indemnizacionAntiguedad, cordobas } from '../lib/nicaragua.ts';
+import { faqSchema, calculadoraSchema, migasSchema, type Pregunta } from '../lib/seo.ts';
+
+const titulo = 'Calcular indemnización por antigüedad en Nicaragua (art. 45)';
+const descripcion =
+  'Calculadora gratis de indemnización por antigüedad en Nicaragua: un mes por cada uno de los primeros tres años y 20 días por año desde el cuarto, hasta cinco meses. Para despido o renuncia.';
+
+const EJ_SALARIO = 15000;
+const ej = indemnizacionAntiguedad(EJ_SALARIO, 720, 'despido');
+
+// Tabla de referencia: meses de salario según los años trabajados
+const tabla = [1, 2, 3, 4, 5, 6, 10].map((anios) => ({
+  anios,
+  meses: indemnizacionAntiguedad(1, anios * 360, 'despido').meses,
+}));
+
+const preguntas: Pregunta[] = [
+  {
+    pregunta: '¿Cuánto me toca de indemnización por antigüedad en Nicaragua?',
+    respuesta:
+      'Un mes de salario por cada uno de los primeros tres años, y 20 días de salario por cada año a partir del cuarto. Las fracciones de año se pagan proporcionalmente. Nunca menos de un mes ni más de cinco meses (artículo 45 del Código del Trabajo).',
+  },
+  {
+    pregunta: '¿Si renuncio me pagan la antigüedad?',
+    respuesta:
+      'Sí. El artículo 43 dice que la renuncia o el mutuo acuerdo no afectan el derecho adquirido por antigüedad del artículo 45. Recuerda avisar por escrito con 15 días de anticipación (artículo 44).',
+  },
+  {
+    pregunta: '¿Y si me despiden con causa justificada?',
+    respuesta:
+      'Si el despido es por una de las causas del artículo 48 (por ejemplo, falta grave de probidad) y el Ministerio del Trabajo lo autorizó, solo te pagan las vacaciones y el aguinaldo proporcionales, sin indemnización por antigüedad.',
+  },
+  {
+    pregunta: '¿Con cuántos años llego al máximo de cinco meses?',
+    respuesta:
+      'Con seis años: tres meses por los primeros tres años más 20 días por cada uno de los tres siguientes (60 días, o sea dos meses). Después de seis años la indemnización se queda en cinco meses.',
+  },
+  {
+    pregunta: '¿La indemnización paga INSS o IR?',
+    respuesta:
+      'No paga INSS. Y la Ley de Concertación Tributaria deja exenta del IR la indemnización de hasta cinco meses de salario que manda el Código del Trabajo (artículo 19).',
+  },
+];
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const schema = [
+  calculadoraSchema('Calculadora de indemnización por antigüedad Nicaragua', descripcion, url),
+  faqSchema(preguntas),
+  migasSchema(Astro.site, 'Indemnización', Astro.url.pathname),
+];
+
+const fuentes = [
+  {
+    nombre: 'Código del Trabajo de Nicaragua (Ley No. 185), art. 42 a 48',
+    detalle:
+      'La Gaceta No. 205, 30 de octubre de 1996. Indemnización por antigüedad (art. 45), renuncia (art. 43 y 44) y despido con causa (art. 48).',
+  },
+  {
+    nombre: 'Ley No. 822, Ley de Concertación Tributaria, art. 19',
+    detalle: 'Indemnizaciones de hasta cinco meses de salario exentas del IR.',
+  },
+];
+---
+
+<Base titulo={titulo} descripcion={descripcion} schema={schema}>
+  <div class="contenedor">
+    <Encabezado
+      eyebrow="Indemnización"
+      titulo="Calculadora de indemnización por antigüedad"
+      bajada="Pon tu salario, cuándo entraste y cuándo saliste. Te decimos cuántos meses de salario te tocan según el artículo 45 del Código del Trabajo."
+    />
+
+    <div class="calc">
+      <form class="calc-form tarjeta" id="form-indem" novalidate>
+        <div class="campo">
+          <label for="salario">Salario mensual</label>
+          <div class="entrada">
+            <span class="prefijo">C$</span>
+            <input id="salario" type="text" inputmode="decimal" autocomplete="off" value="15,000" />
+          </div>
+          <span class="ayuda">Tu último salario mensual.</span>
+        </div>
+
+        <div class="fila-2">
+          <div class="campo">
+            <label for="inicio">Fecha de ingreso</label>
+            <div class="entrada"><input id="inicio" type="date" /></div>
+          </div>
+          <div class="campo">
+            <label for="salida">Fecha de salida</label>
+            <div class="entrada"><input id="salida" type="date" /></div>
+          </div>
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta" id="motivo-et">¿Cómo terminó el trabajo?</span>
+          <div class="segmentos" role="radiogroup" aria-labelledby="motivo-et">
+            <label><input type="radio" name="motivo" value="despido" checked /> Me despidieron sin causa</label>
+            <label><input type="radio" name="motivo" value="renuncia" /> Renuncié o fue de mutuo acuerdo</label>
+            <label><input type="radio" name="motivo" value="causa" /> Despido con causa justificada</label>
+          </div>
+        </div>
+      </form>
+
+      <section class="calc-resultado tarjeta" aria-live="polite" aria-labelledby="res-titulo">
+        <h2 id="res-titulo" class="oculto-visual">Resultado</h2>
+        <div class="cifra">
+          <span class="etiqueta">Indemnización por antigüedad</span>
+          <span class="valor" data-r="monto">{cordobas(ej.monto)}</span>
+          <span class="nota" data-r="nota">2 meses de salario</span>
+        </div>
+
+        <div class="aviso-rojo" id="aviso" hidden>
+          <Icono nombre="alerta" tam={15} />
+          <span data-r="aviso"></span>
+        </div>
+
+        <ul class="desglose">
+          <li>
+            <span class="dos-lineas">
+              <strong>Antigüedad</strong>
+              <span>Desde tu ingreso hasta tu salida</span>
+            </span>
+            <span class="monto" data-r="antiguedad">2 años</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Primeros 3 años</strong>
+              <span>1 mes de salario por año</span>
+            </span>
+            <span class="monto" data-r="tramo1">2 meses</span>
+          </li>
+          <li>
+            <span class="dos-lineas">
+              <strong>Desde el cuarto año</strong>
+              <span>20 días de salario por año</span>
+            </span>
+            <span class="monto" data-r="tramo2">0 meses</span>
+          </li>
+          <li class="fila-total">
+            <span class="concepto">
+              <span class="punto" style="background: var(--verde)"></span>
+              <span class="dos-lineas">
+                <strong>Total</strong>
+                <span data-r="total-detalle">Salario × meses</span>
+              </span>
+            </span>
+            <span class="monto total" data-r="monto2">{cordobas(ej.monto)}</span>
+          </li>
+        </ul>
+
+        <p class="pista">
+          <Icono nombre="info" tam={14} />
+          <span>
+            Al salir también te deben vacaciones y aguinaldo proporcionales. Súmalo todo en la
+            <a href="/liquidacion/">calculadora de liquidación</a>.
+          </span>
+        </p>
+      </section>
+    </div>
+
+    <section class="explica" aria-label="Cómo se calcula">
+      <div class="tarjeta">
+        <span class="eyebrow">Paso a paso</span>
+        <h2>¿Cómo se calcula la indemnización?</h2>
+        <ol>
+          <li><strong>Antigüedad:</strong> el tiempo desde que entraste hasta que saliste.</li>
+          <li><strong>Primeros tres años:</strong> un mes de salario por cada año.</li>
+          <li><strong>Desde el cuarto año:</strong> 20 días de salario por cada año.</li>
+          <li><strong>Fracciones:</strong> los meses y días sueltos se pagan en proporción.</li>
+          <li><strong>Límites:</strong> nunca menos de un mes (si te despiden sin causa) ni más de cinco meses.</li>
+        </ol>
+        <p class="sub">
+          Ejemplo: 5 años con C$ 15,000. Tres meses por los primeros tres años más 2 × 20 días por los
+          otros dos: 4.33 meses, o sea C$ 65,000.
+        </p>
+      </div>
+      <div class="tarjeta">
+        <span class="eyebrow">Referencia rápida</span>
+        <h2>Meses de salario según los años</h2>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Años trabajados</th>
+                <th scope="col">Meses de salario</th>
+                <th scope="col">Con C$ 15,000</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                tabla.map((t) => (
+                  <tr>
+                    <td>{t.anios === 10 ? '6 o más' : t.anios}</td>
+                    <td>{t.meses.toLocaleString('en-US', { maximumFractionDigits: 2 })}</td>
+                    <td>{cordobas(15000 * t.meses)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <Faq preguntas={preguntas} />
+    <Fuentes fuentes={fuentes} />
+  </div>
+</Base>
+
+<script>
+  import {
+    indemnizacionAntiguedad,
+    diasComerciales,
+    leerFecha,
+    textoAntiguedad,
+    cordobas,
+    type MotivoSalida,
+  } from '../lib/nicaragua.ts';
+  import { poner, leerMonto, formatoAlSalir, hoyISO, numero } from '../lib/dom.ts';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const form = document.getElementById('form-indem') as HTMLFormElement;
+  const salario = $('salario');
+  const inicio = $('inicio');
+  const salida = $('salida');
+  const aviso = document.getElementById('aviso') as HTMLElement;
+
+  // Valores iniciales: exactamente 2 años (se cuentan el primer y el último día)
+  const h = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  const ini = new Date(h.getFullYear() - 2, h.getMonth(), h.getDate() + 1);
+  salida.value = hoyISO();
+  inicio.value = `${ini.getFullYear()}-${p(ini.getMonth() + 1)}-${p(ini.getDate())}`;
+
+  const meses = (m: number) => `${numero(m)} ${m === 1 ? 'mes' : 'meses'}`;
+
+  function actualizar() {
+    const sueldo = leerMonto(salario.value);
+    const motivo = (form.elements.namedItem('motivo') as RadioNodeList).value as MotivoSalida;
+    const f1 = leerFecha(inicio.value);
+    const f2 = leerFecha(salida.value);
+    const malas = !!(f1 && f2 && inicio.value > salida.value);
+    const dias = f1 && f2 && !malas ? diasComerciales(f1, f2) : 0;
+    const r = indemnizacionAntiguedad(sueldo, dias, motivo);
+
+    // Partes del cálculo para mostrar (el segundo tramo se recorta al tope de 5 meses)
+    const anios = dias / 360;
+    const t1 = Math.min(anios, 3);
+    const t2 = Math.min(Math.max(anios - 3, 0) * (20 / 30), 5 - t1);
+
+    poner('monto', cordobas(r.monto));
+    poner('monto2', cordobas(r.monto));
+    poner('nota', r.aplica ? `${meses(r.meses)} de salario` : 'Sin indemnización por antigüedad');
+    poner('antiguedad', textoAntiguedad(dias));
+    poner('tramo1', r.aplica ? meses(t1) : '—');
+    poner('tramo2', r.aplica ? meses(t2) : '—');
+    poner('total-detalle', r.topeAplicado ? 'Tope de 5 meses' : r.minimoAplicado ? 'Mínimo de 1 mes' : 'Salario × meses');
+
+    let texto = '';
+    if (malas) texto = 'La fecha de salida debe ser después de la fecha de ingreso.';
+    else if (motivo === 'causa')
+      texto = 'Con despido por causa justificada (art. 48) no hay indemnización por antigüedad: solo vacaciones y aguinaldo proporcionales.';
+    else if (motivo === 'renuncia' && dias > 0 && dias < 360)
+      texto = 'Con renuncia y menos de un año, aquí se calcula la parte proporcional. El mínimo de un mes del art. 45 es para despidos; confirma tu caso con el MITRAB.';
+    aviso.hidden = !texto;
+    poner('aviso', texto);
+  }
+
+  formatoAlSalir(salario);
+  form.addEventListener('input', actualizar);
+  form.addEventListener('change', actualizar);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    actualizar();
+  });
+  actualizar();
+</script>

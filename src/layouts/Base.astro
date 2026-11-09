@@ -82,7 +82,7 @@ const schemas = [schemaSitio, ...schema];
     <header class="cabecera">
       <div class="contenedor cabecera-fila">
         <a class="marca" href="/" aria-label={`${SITIO.nombre}, inicio`}>
-          <LogoNica tam={30} />
+          <LogoNica alto={28} />
           <span class="marca-texto">
             <strong>{SITIO.nombre}</strong>
             <span>{SITIO.lema}</span>
@@ -219,8 +219,6 @@ const schemas = [schemaSitio, ...schema];
       }
       .marca :global(.logo-nica) {
         flex: none;
-        border-radius: 9px;
-        box-shadow: 0 0 0 1px var(--borde);
       }
       .marca-texto {
         display: flex;

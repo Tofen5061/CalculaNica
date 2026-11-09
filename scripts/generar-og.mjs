@@ -13,15 +13,25 @@ const svg = `
   <rect width="1200" height="14" fill="#0067C6"/>
   <rect y="616" width="1200" height="14" fill="#0067C6"/>
   <rect x="64" y="64" width="1072" height="502" rx="28" fill="#FFFFFF" stroke="#E3E7EE" stroke-width="2"/>
-  <clipPath id="c"><rect x="120" y="120" width="72" height="72" rx="18"/></clipPath>
-  <g clip-path="url(#c)">
-    <rect x="120" y="120" width="72" height="72" fill="#0067C6"/>
-    <rect x="120" y="144" width="72" height="24" fill="#FFFFFF"/>
+  <!-- Logo: bandera + calculadora (mismo dibujo que src/components/LogoNica.astro, escalado) -->
+  <g transform="translate(120 122) scale(2.25)">
+    <clipPath id="b"><rect x="1" y="6" width="32" height="20" rx="3"/></clipPath>
+    <g clip-path="url(#b)">
+      <rect x="1" y="6" width="32" height="20" fill="#0067C6"/>
+      <rect x="1" y="12.67" width="32" height="6.67" fill="#FFFFFF"/>
+    </g>
+    <path d="M17 13.4 20.3 18.8H13.7Z" fill="none" stroke="#0067C6" stroke-width="0.9" stroke-linejoin="round"/>
+    <path d="M15.4 17.5h3.2" stroke="#3FA34D" stroke-width="0.9"/>
+    <rect x="1" y="6" width="32" height="20" rx="3" fill="none" stroke="#0E1016" stroke-opacity="0.14"/>
+    <rect x="39" y="4" width="18" height="24" rx="3.5" fill="none" stroke="#0067C6" stroke-width="2"/>
+    <rect x="42.5" y="7.5" width="11" height="5" rx="1.2" fill="#0067C6"/>
+    <g fill="#0067C6">
+      <circle cx="44" cy="17" r="1.3"/><circle cx="48" cy="17" r="1.3"/><circle cx="52" cy="17" r="1.3"/>
+      <circle cx="44" cy="22" r="1.3"/><circle cx="48" cy="22" r="1.3"/><circle cx="52" cy="22" r="1.3"/>
+    </g>
   </g>
-  <rect x="144" y="150" width="24" height="4" rx="2" fill="#0067C6"/>
-  <rect x="144" y="158" width="24" height="4" rx="2" fill="#0067C6"/>
-  <text x="214" y="152" font-family="${fuente}" font-size="32" font-weight="800" fill="#0E1016">CalculaNica</text>
-  <text x="214" y="186" font-family="${fuente}" font-size="22" fill="#6B7280">Calculadoras de Nicaragua</text>
+  <text x="270" y="152" font-family="${fuente}" font-size="32" font-weight="800" fill="#0E1016">CalculaNica</text>
+  <text x="270" y="186" font-family="${fuente}" font-size="22" fill="#6B7280">Calculadoras de Nicaragua</text>
   <text x="120" y="320" font-family="${fuente}" font-size="64" font-weight="800" fill="#0E1016" letter-spacing="-1.5">Salario neto, INSS, IR</text>
   <text x="120" y="398" font-family="${fuente}" font-size="64" font-weight="800" fill="#0E1016" letter-spacing="-1.5">y aguinaldo<tspan fill="#0067C6">.</tspan></text>
   <text x="120" y="462" font-family="${fuente}" font-size="28" fill="#6B7280">Gratis, claras y con la ley vigente.</text>

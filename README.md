@@ -66,6 +66,7 @@ src/
   styles/               Estilo (azul de Nicaragua, claro y oscuro; naranja solo en el sello de Tofen)
 tests/                  Pruebas de los cálculos
 scripts/generar-og.mjs  Genera public/og.png (imagen al compartir)
+public/bandera-nicaragua.svg  Bandera oficial (Wikimedia Commons, dominio público); favicon.svg es su centro
 ```
 
 ### Agregar una calculadora nueva

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -97 845 845" role="img" aria-label="Tofen">
+  <title>Tofen</title>
+  <defs>
+    <linearGradient id="sello-b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="813" y2="130"><stop offset="0" stop-color="#FDA022"/><stop offset="1" stop-color="#FB8412"/></linearGradient>
+    <linearGradient id="sello-t" gradientUnits="userSpaceOnUse" x1="400" y1="130" x2="240" y2="651"><stop offset="0" stop-color="#FB8214"/><stop offset="1" stop-color="#F86F0E"/></linearGradient>
+    <linearGradient id="sello-m" gradientUnits="userSpaceOnUse" x1="357" y1="358" x2="697" y2="240"><stop offset="0" stop-color="#EA580C"/><stop offset="1" stop-color="#F5640E"/></linearGradient>
+    <linearGradient id="sello-p" gradientUnits="userSpaceOnUse" x1="467" y1="420" x2="250" y2="651"><stop offset="0" stop-color="#EE580A"/><stop offset="1" stop-color="#DC4605"/></linearGradient>
+  </defs>
+  <path fill="#F97316" d="M115 0 L813 0 L685 130 L0 130 Z M366 130 L436 130 L352 362 L235 651 L238 262 Z M475 238 L700 238 L580 360 L352 360 Z M352 358 L467 460 L235 651 L340 392 Z"/>
+  <polygon fill="url(#sello-b)" points="115,0 813,0 685,130 0,130"/>
+  <polygon fill="url(#sello-t)" points="366,130 436,130 352,362 235,651 238,262"/>
+  <polygon fill="url(#sello-m)" points="475,238 700,238 580,360 352,360"/>
+  <polygon fill="url(#sello-p)" points="352,358 467,460 235,651 340,392"/>
+</svg>

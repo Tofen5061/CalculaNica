@@ -9,6 +9,7 @@ export const SITIO = {
   /** Sitio público y gratuito; Tofen aparece como quien lo desarrolla. */
   desarrollador: 'Tofen',
   tofenERP: 'https://tofenmanagement.netlify.app',
+  portafolio: 'https://tofenportfolio.netlify.app/',
 };
 
 /** Fecha en que se revisaron las fuentes oficiales por última vez. */

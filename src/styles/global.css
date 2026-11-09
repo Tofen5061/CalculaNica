@@ -1,4 +1,5 @@
-/* Estilo Tofen: neutros fríos, naranja en dosis pequeñas, Nunito, bordes finos. */
+/* CalculaNica: neutros fríos, azul de la bandera de Nicaragua en dosis pequeñas, Nunito, bordes finos.
+   El naranja (--tofen) solo se usa en el sello "Desarrollado por Tofen". */
 
 :root {
   --fondo: #f6f8fb;
@@ -11,13 +12,15 @@
   --texto-3: #9aa1ad;
   --hover: #f1f4f8;
 
-  --naranja: #fe853a;
-  --naranja-presionado: #ee7426;
-  --naranja-texto: #b8531a;
-  --durazno: #fff3ec;
-  --durazno-borde: #ffe4d3;
-  --halo: rgb(254 133 58 / 0.22);
-  --sobre-naranja: #ffffff;
+  --primario: #0067c6;
+  --primario-presionado: #00559f;
+  --primario-texto: #0b4f9c;
+  --tinte: #eaf3fd;
+  --tinte-borde: #cfe2f8;
+  --tofen: #ff5722;
+  --tofen-texto: #b8531a;
+  --halo: rgb(0 103 198 / 0.2);
+  --sobre-primario: #ffffff;
 
   --verde-fondo: #e9f9f0;
   --verde: #157f45;
@@ -45,13 +48,14 @@
     --texto-2: #a0a8b8;
     --texto-3: #6d7586;
     --hover: #1b1f29;
-    --naranja: #ff8c44;
-    --naranja-presionado: #ff9d5c;
-    --naranja-texto: #ffa266;
-    --durazno: #2a1c13;
-    --durazno-borde: #4a2e1c;
-    --halo: rgb(255 140 68 / 0.28);
-    --sobre-naranja: #1a0d04;
+    --primario: #4c9df0;
+    --primario-presionado: #6aaef3;
+    --primario-texto: #7db6f5;
+    --tinte: #0f1e33;
+    --tinte-borde: #1d3557;
+    --tofen-texto: #ffa266;
+    --halo: rgb(76 157 240 / 0.3);
+    --sobre-primario: #04121f;
     --verde-fondo: #10291c;
     --verde: #4ad08a;
     --rojo-fondo: #2e1516;
@@ -72,13 +76,14 @@
   --texto-2: #a0a8b8;
   --texto-3: #6d7586;
   --hover: #1b1f29;
-  --naranja: #ff8c44;
-  --naranja-presionado: #ff9d5c;
-  --naranja-texto: #ffa266;
-  --durazno: #2a1c13;
-  --durazno-borde: #4a2e1c;
-  --halo: rgb(255 140 68 / 0.28);
-  --sobre-naranja: #1a0d04;
+  --primario: #4c9df0;
+  --primario-presionado: #6aaef3;
+  --primario-texto: #7db6f5;
+  --tinte: #0f1e33;
+  --tinte-borde: #1d3557;
+  --tofen-texto: #ffa266;
+  --halo: rgb(76 157 240 / 0.3);
+  --sobre-primario: #04121f;
   --verde-fondo: #10291c;
   --verde: #4ad08a;
   --rojo-fondo: #2e1516;
@@ -111,7 +116,7 @@ body {
 }
 
 a {
-  color: var(--naranja-texto);
+  color: var(--primario-texto);
   text-decoration: none;
 }
 a:hover {
@@ -165,7 +170,7 @@ p {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--naranja-texto);
+  color: var(--primario-texto);
 }
 
 .sub {
@@ -185,9 +190,9 @@ p {
   height: 18px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--durazno);
-  border: 1px solid var(--durazno-borde);
-  color: var(--naranja-texto);
+  background: var(--tinte);
+  border: 1px solid var(--tinte-borde);
+  color: var(--primario-texto);
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -220,13 +225,13 @@ p {
   text-decoration: none;
 }
 .boton-principal {
-  background: var(--naranja);
-  border-color: var(--naranja);
-  color: var(--sobre-naranja);
+  background: var(--primario);
+  border-color: var(--primario);
+  color: var(--sobre-primario);
 }
 .boton-principal:hover {
-  background: var(--naranja-presionado);
-  border-color: var(--naranja-presionado);
+  background: var(--primario-presionado);
+  border-color: var(--primario-presionado);
 }
 
 :focus-visible {
@@ -259,7 +264,7 @@ p {
     box-shadow 150ms ease;
 }
 .entrada:focus-within {
-  border-color: var(--naranja);
+  border-color: var(--primario);
   box-shadow: 0 0 0 3px var(--halo);
 }
 .entrada .prefijo {
@@ -320,9 +325,9 @@ p {
   pointer-events: none;
 }
 .segmentos label:has(input:checked) {
-  background: var(--durazno);
-  border-color: var(--naranja);
-  color: var(--naranja-texto);
+  background: var(--tinte);
+  border-color: var(--primario);
+  color: var(--primario-texto);
 }
 .segmentos label:has(input:focus-visible) {
   box-shadow: 0 0 0 3px var(--halo);

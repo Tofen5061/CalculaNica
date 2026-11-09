@@ -1,7 +1,11 @@
-# Calculadoras Tofen
+# CalculaNica
 
-Sitio gratis de calculadoras laborales y financieras de Nicaragua. Sirve para atraer visitas
-desde Google y dar a conocer [Tofen ERP](https://tofenmanagement.netlify.app).
+Sitio público y gratis de calculadoras laborales y financieras de Nicaragua:
+**https://calculanica.netlify.app**
+
+Desarrollado por Tofen. El sitio tiene identidad propia (azul de la bandera de Nicaragua) y Tofen
+aparece solo como desarrollador: sello en el pie y un aviso suave de
+[Tofen ERP](https://tofenmanagement.netlify.app) al final de cada página.
 
 - **Salario neto con INSS e IR**: `/salario-neto-inss-ir/`
 - **Aguinaldo (décimo tercer mes)**: `/aguinaldo/`
@@ -32,36 +36,22 @@ Otros comandos:
 | `npm run build`   | Genera el sitio final en la carpeta `dist/`       |
 | `npm run preview` | Muestra en local el sitio ya generado             |
 
-## Publicar en Netlify (gratis)
+## Publicación (Netlify)
 
-El archivo `netlify.toml` ya trae todo configurado (comando `npm run build`, carpeta `dist`, Node 24).
+Ya está conectado: el proyecto `calculanica` en Netlify publica la rama `main` del repositorio
+`Tofen5061/TofenCalculadoras` cada vez que cambia. Cada pull request recibe una vista previa propia.
+La configuración está en `netlify.toml` (comando `npm run build`, carpeta `dist`, Node 24).
 
-**Opción A: desde GitHub (recomendada, se actualiza sola con cada cambio)**
-
-1. Sube este repositorio a GitHub.
-2. En [app.netlify.com](https://app.netlify.com): *Add new site → Import an existing project → GitHub*
-   y elige el repositorio. Netlify lee `netlify.toml`; solo pulsa *Deploy*.
-3. En *Site configuration → Change site name* ponle un nombre, por ejemplo `calculadoras-tofen`
-   (queda `https://calculadoras-tofen.netlify.app`).
-
-**Opción B: subir a mano**
-
-```bash
-npm run build
-```
-
-Arrastra la carpeta `dist/` a [app.netlify.com/drop](https://app.netlify.com/drop).
-
-### Importante: la dirección del sitio
+### La dirección del sitio
 
 La URL pública está en `src/data/sitio.ts` (`SITE_URL`). Se usa para el `sitemap`, el
-`robots.txt`, las URL canónicas y la imagen al compartir. Si el nombre en Netlify es otro, o
-cuando compres un dominio propio, cámbiala ahí y vuelve a publicar.
+`robots.txt`, las URL canónicas y la imagen al compartir. Cuando compres un dominio propio,
+cámbiala ahí y en Netlify.
 
 ### Después de publicar (Google)
 
 1. Entra a [Google Search Console](https://search.google.com/search-console) y agrega el sitio.
-2. Envía el sitemap: `https://TU-SITIO/sitemap-index.xml`.
+2. Envía el sitemap: `https://calculanica.netlify.app/sitemap-index.xml`.
 
 ## Cómo está organizado
 
@@ -73,7 +63,7 @@ src/
   layouts/Base.astro    Encabezado, menú, SEO, llamado a Tofen ERP y pie
   components/           Preguntas frecuentes, fuentes, íconos, etc.
   pages/                Una página por calculadora
-  styles/               Estilo Tofen (claro y oscuro)
+  styles/               Estilo (azul de Nicaragua, claro y oscuro; naranja solo en el sello de Tofen)
 tests/                  Pruebas de los cálculos
 scripts/generar-og.mjs  Genera public/og.png (imagen al compartir)
 ```

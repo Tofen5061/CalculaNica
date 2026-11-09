@@ -3,14 +3,14 @@ import Base from '../layouts/Base.astro';
 import Icono from '../components/Icono.astro';
 import { CALCULADORAS, SITIO } from '../data/sitio.ts';
 
-const titulo = 'Calculadoras laborales de Nicaragua: salario neto, INSS, IR y aguinaldo';
+const titulo = 'CalculaNica: calculadoras de Nicaragua para salario, INSS, IR y aguinaldo';
 const descripcion = SITIO.descripcion;
 
 const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Calculadoras Tofen',
+    name: 'CalculaNica: calculadoras de Nicaragua',
     itemListElement: CALCULADORAS.map((c, i) => ({
       '@type': 'ListItem',
       position: i + 1,
@@ -94,16 +94,24 @@ const ventajas = [
 </Base>
 
 <style>
+  /* Portada con fondo azul suave (tono de la bandera) */
   .hero {
-    padding: 36px 0 24px;
+    margin: 24px 0 20px;
+    padding: 28px 20px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    border-radius: var(--radio-panel);
+    background: var(--tinte);
+    border: 1px solid var(--tinte-borde);
+  }
+  .hero > * {
     max-width: 680px;
   }
   @media (min-width: 720px) {
     .hero {
-      padding: 56px 0 32px;
+      margin: 32px 0 24px;
+      padding: 44px 40px;
     }
   }
   .hero .sub {
@@ -139,10 +147,10 @@ const ventajas = [
   }
   a.item:hover {
     text-decoration: none;
-    border-color: var(--durazno-borde);
+    border-color: var(--tinte-borde);
   }
   a.item:hover :global(.item-flecha) {
-    color: var(--naranja-texto);
+    color: var(--primario-texto);
     transform: translateX(2px);
   }
   .item-icono {
@@ -152,8 +160,8 @@ const ventajas = [
     height: 40px;
     flex: none;
     border-radius: 10px;
-    background: var(--durazno);
-    color: var(--naranja-texto);
+    background: var(--tinte);
+    color: var(--primario-texto);
   }
   .item-icono.apagado {
     background: var(--hover);

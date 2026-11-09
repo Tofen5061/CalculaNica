@@ -1,10 +1,13 @@
 // Datos generales del sitio. Cambia SITE_URL cuando tengas dominio propio.
-export const SITE_URL = 'https://calculadoras-tofen.netlify.app';
+export const SITE_URL = 'https://calculanica.netlify.app';
 
 export const SITIO = {
-  nombre: 'Calculadoras Tofen',
+  nombre: 'CalculaNica',
+  lema: 'Calculadoras de Nicaragua',
   descripcion:
-    'Calculadoras gratis para Nicaragua: salario neto con INSS e IR, aguinaldo y más. Rápidas, claras y actualizadas.',
+    'Calculadoras gratis para Nicaragua: salario neto con INSS e IR, aguinaldo y más. Rápidas, claras y actualizadas con la ley vigente.',
+  /** Sitio público y gratuito; Tofen aparece como quien lo desarrolla. */
+  desarrollador: 'Tofen',
   tofenERP: 'https://tofenmanagement.netlify.app',
 };
 

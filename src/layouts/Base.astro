@@ -127,13 +127,14 @@ const schemas = [schemaSitio, ...schema];
       </div>
     </header>
 
-    <main id="contenido">
-      <slot />
-    </main>
-
+    <!-- Promoción de Tofen ERP justo debajo del encabezado, visible al entrar -->
     <div class="contenedor">
       <TofenCta />
     </div>
+
+    <main id="contenido">
+      <slot />
+    </main>
 
     <footer class="pie">
       <div class="contenedor pie-fila">

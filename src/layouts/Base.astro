@@ -6,7 +6,7 @@ import '../styles/global.css';
 import Icono from '../components/Icono.astro';
 import TofenCta from '../components/TofenCta.astro';
 import LogoNica from '../components/LogoNica.astro';
-import { SITIO, CALCULADORAS } from '../data/sitio.ts';
+import { SITIO, CALCULADORAS, ANALYTICS_ID } from '../data/sitio.ts';
 
 interface Props {
   titulo: string;
@@ -67,6 +67,22 @@ const schemas = [schemaSitio, ...schema];
     <meta name="twitter:image" content={imagenOG} />
 
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+
+    <!-- Google Analytics: solo en el dominio publicado (no cuenta pruebas locales ni vistas previas) -->
+    <script is:inline define:vars={{ gaId: ANALYTICS_ID, gaHost: new URL(Astro.site!).host }}>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      if (gaId && location.host === gaHost) {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+        document.head.appendChild(s);
+        window.gtag('js', new Date());
+        window.gtag('config', gaId);
+      }
+    </script>
 
     <!-- Aplica el tema guardado antes de pintar, para evitar parpadeo -->
     <script is:inline>
@@ -149,6 +165,21 @@ const schemas = [schemaSitio, ...schema];
     </footer>
 
     <script>
+      // Analytics: avisa una sola vez por visita cuando alguien usa la calculadora.
+      // Solo se envía el nombre de la calculadora, nunca los montos que escribe la persona.
+      const formulario = document.querySelector<HTMLFormElement>('.calc-form');
+      if (formulario) {
+        const calculadora = location.pathname.replace(/\//g, '') || 'inicio';
+        let enviado = false;
+        const registrar = () => {
+          if (enviado) return;
+          enviado = true;
+          (window as any).gtag?.('event', 'calculo_realizado', { calculadora });
+        };
+        formulario.addEventListener('input', registrar);
+        formulario.addEventListener('change', registrar);
+      }
+
       // En celular el menú se desliza de lado: centra la calculadora actual.
       const menu = document.querySelector<HTMLElement>('.menu');
       const activo = menu?.querySelector<HTMLElement>('.menu-item.activo');

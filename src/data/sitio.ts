@@ -12,6 +12,12 @@ export const SITIO = {
   portafolio: 'https://tofenportfolio.netlify.app/',
 };
 
+/**
+ * Google Analytics 4 (ID de medición del flujo web "Calcula Nica").
+ * Solo se activa en el sitio publicado, no en local ni en vistas previas.
+ */
+export const ANALYTICS_ID = 'G-1JGHJLPT0Z';
+
 /** Fecha en que se revisaron las fuentes oficiales por última vez. */
 export const FECHA_REVISION = '9 de noviembre de 2026';
 

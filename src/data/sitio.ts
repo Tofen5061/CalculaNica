@@ -18,6 +18,21 @@ export const SITIO = {
  */
 export const ANALYTICS_ID = 'G-1JGHJLPT0Z';
 
+/**
+ * Enlace a Tofen ERP marcado con su origen (parámetros utm), para que el Analytics
+ * de Tofen ERP sepa que la visita vino de CalculaNica, de qué aviso y de qué página.
+ * @param ubicacion dónde está el enlace: "barra" (arriba) o "empleador" (junto a un resultado)
+ * @param ruta ruta de la página actual, por ejemplo "/aguinaldo/"
+ */
+export function enlaceTofenERP(ubicacion: 'barra' | 'empleador', ruta: string): string {
+  const url = new URL(SITIO.tofenERP);
+  url.searchParams.set('utm_source', 'calculanica');
+  url.searchParams.set('utm_medium', 'referral');
+  url.searchParams.set('utm_campaign', ubicacion);
+  url.searchParams.set('utm_content', ruta.replace(/\//g, '') || 'inicio');
+  return url.href;
+}
+
 /** Fecha en que se revisaron las fuentes oficiales por última vez. */
 export const FECHA_REVISION = '9 de noviembre de 2026';
 

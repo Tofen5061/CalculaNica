@@ -181,6 +181,18 @@ const schemas = [schemaSitio, ...schema];
         formulario.addEventListener('change', registrar);
       }
 
+      // Analytics: cuenta los clics hacia Tofen ERP y desde qué aviso (barra o empleador).
+      // transport_type "beacon" asegura que el evento salga aunque la página cambie de inmediato.
+      document.querySelectorAll<HTMLAnchorElement>('a[data-promo]').forEach((enlace) => {
+        enlace.addEventListener('click', () => {
+          (window as any).gtag?.('event', 'clic_tofen_erp', {
+            ubicacion: enlace.dataset.promo,
+            pagina: location.pathname.replace(/\//g, '') || 'inicio',
+            transport_type: 'beacon',
+          });
+        });
+      });
+
       // En celular el menú se desliza de lado: centra la calculadora actual.
       const menu = document.querySelector<HTMLElement>('.menu');
       const activo = menu?.querySelector<HTMLElement>('.menu-item.activo');

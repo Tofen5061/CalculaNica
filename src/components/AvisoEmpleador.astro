@@ -1,0 +1,41 @@
+---
+// Aviso discreto de Tofen ERP junto a los datos que mira un dueño de negocio
+// (INSS patronal, liquidaciones). Lo ve justo quien sí puede usar el ERP.
+import Icono from './Icono.astro';
+import { enlaceTofenERP } from '../data/sitio.ts';
+
+const enlace = enlaceTofenERP('empleador', Astro.url.pathname);
+---
+
+<p class="aviso-empleador">
+  <img src="/tofenERP-logo.png" width="18" height="18" alt="" loading="lazy" />
+  <span>
+    ¿Tienes un negocio? Lleva tus cobros, créditos y gastos en{' '}
+    <a href={enlace} rel="noopener" data-promo="empleador">Tofen ERP <Icono nombre="flecha" tam={12} /></a>
+  </span>
+</p>
+
+<style>
+  .aviso-empleador {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--borde);
+    font-size: 12.5px;
+    color: var(--texto-2);
+  }
+  img {
+    border-radius: 5px;
+    flex: none;
+    margin-top: 1px;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 700;
+    color: var(--tofen-texto);
+  }
+</style>

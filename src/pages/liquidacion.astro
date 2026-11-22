@@ -4,6 +4,7 @@ import Encabezado from '../components/Encabezado.astro';
 import Faq from '../components/Faq.astro';
 import Fuentes from '../components/Fuentes.astro';
 import Icono from '../components/Icono.astro';
+import AvisoEmpleador from '../components/AvisoEmpleador.astro';
 import '../styles/calculadora.css';
 import { calcularLiquidacion, leerFecha, cordobas, textoAntiguedad } from '../lib/nicaragua.ts';
 import { faqSchema, calculadoraSchema, migasSchema, type Pregunta } from '../lib/seo.ts';
@@ -197,6 +198,7 @@ const fuentes = [
           </span>
           <span class="sub">El aguinaldo proporcional se paga dentro de los 10 días después de tu salida (art. 95).</span>
         </div>
+        <AvisoEmpleador />
       </section>
     </div>
 

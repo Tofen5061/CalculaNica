@@ -2,7 +2,9 @@
 // Promoción de Tofen ERP: barra delgada justo debajo del encabezado, en todas las páginas.
 // CalculaNica es gratis; esta barra es su publicidad. Es visible pero no tapa la calculadora.
 import Icono from './Icono.astro';
-import { SITIO } from '../data/sitio.ts';
+import { enlaceTofenERP } from '../data/sitio.ts';
+
+const enlace = enlaceTofenERP('barra', Astro.url.pathname);
 ---
 
 <aside class="promo-erp" aria-label="Publicidad: Tofen ERP">
@@ -11,7 +13,7 @@ import { SITIO } from '../data/sitio.ts';
     <strong>¿Tienes un negocio? Prueba Tofen ERP</strong>
     <span class="sub">Agenda, créditos y finanzas en un solo lugar, hecho en Nicaragua.</span>
   </p>
-  <a class="boton" href={SITIO.tofenERP} rel="noopener">
+  <a class="boton" href={enlace} rel="noopener" data-promo="barra">
     Conocer <Icono nombre="flecha" tam={14} />
   </a>
 </aside>

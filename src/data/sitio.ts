@@ -8,7 +8,7 @@ export const SITIO = {
     'Calculadoras gratis para Nicaragua: salario neto con INSS e IR, aguinaldo y más. Rápidas, claras y actualizadas con la ley vigente.',
   /** Sitio público y gratuito; Tofen aparece como quien lo desarrolla. */
   desarrollador: 'Tofen',
-  tofenERP: 'https://tofenmanagement.netlify.app',
+  tofenERP: 'https://tofenerp-landing.netlify.app',
   portafolio: 'https://tofenportfolio.netlify.app/',
 };
 

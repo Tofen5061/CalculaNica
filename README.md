@@ -118,7 +118,7 @@ Diseñado y desarrollado por **Tofen Software Solutions**, que se dedica al desa
 sistemas y apps.
 
 - Portafolio: https://tofenportfolio.netlify.app
-- Otro producto: [Tofen ERP](https://tofenmanagement.netlify.app), sistema de agenda,
+- Otro producto: [Tofen ERP](https://tofenerp-landing.netlify.app), sistema de agenda,
   créditos y finanzas para negocios en Nicaragua.
 
 ---
